@@ -1342,3 +1342,18 @@ body:has(#reader[data-key=press]:not([hidden])) :is(header,footer),#reader[data-
  #paper-index a{font-size:15px;font-weight:670;color:#09482f;text-decoration:none}
  #press.case .paragraph p{line-height:1.57}
 }
+
+@media screen{
+.sign-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.7vw,26px);max-width:660px;margin:30px auto 4px}
+.sign-pair figure{margin:0}
+.sign-pair .asset-preview,.sign-pair figure>.feature-drawing,.sign-pair img{display:block;width:100%;aspect-ratio:776/1080;height:auto;border-radius:12px;overflow:hidden;object-fit:cover}
+.sign-pair .asset-zoom{width:clamp(25px,3vw,36px)}
+.sign-pair figcaption{font-size:clamp(13px,1.1vw,17px);font-weight:650;line-height:1.6;margin-top:12px;text-align:center;text-wrap:balance}
+.sign-pair figcaption small{display:block;font-size:clamp(12px,1vw,14px);color:#53655c}
+#park-2 .asset-zoom{color:#153028}
+}
+@media print{
+ #park .gallery{grid-template-columns:1.85fr 1fr 1fr 1fr;gap:11px;align-items:start}
+ #park .gallery img{height:172px}
+ #park .gallery figcaption{font-size:11px}
+}

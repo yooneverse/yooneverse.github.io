@@ -19,7 +19,7 @@ document.addEventListener('keydown', e => {
 $('#save').onclick = () => window.print();
 const cards=$('#cards'), zoom=$('#zoom');
 let active,photoIndex;
-const files={sub:['sub2.webp','sub5.webp','detective.png'],art:['art1.png'],park:['park1.png','park2.png','park3.png'],busan:['busan1.webp','busan2.webp']};
+const files={sub:['sub2.webp','sub5.webp','detective.png'],art:['art1.png'],park:['park1.png','park2.png','park3.png','park4.png'],busan:['busan1.webp','busan2.webp']};
 const source=(p,i)=>'assets/'+files[p.key][i];
 function example(p,j){
  return p.message && j===2?'<aside class="whale-note"><small>고래 AR 필터 · 공원 에티켓 문구 예시</small><blockquote>“'+p.message+'”</blockquote></aside>':'';
@@ -34,7 +34,7 @@ function screenShot(p,i,alt=''){
 function photos(p,print=false) {
   if (!p.photos) return '';
   return '<div class="gallery '+p.key+'">'+p.photos.map((alt,i) => {
-    if (!print && ((p.key==='sub' && i===2)||(p.key==='park' && !i)))return '';
+    if (!print && ((p.key==='sub' && i===2)||(p.key==='park' && (i===0||i===3))))return '';
     const image = screenShot(p,i,alt);
     const caption = '<figcaption>'+alt+'</figcaption>';
     return '<figure>'+(print ? image : '<button data-index="'+i+'" aria-label="'+alt+' 확대">'+image+icon('expand')+'</button>')+caption+'</figure>';
@@ -119,14 +119,33 @@ function places(id){
  <circle cx="400" cy="144" r="68" fill="#121213"/><path d="M367 144l23 23 44-46" fill="none" stroke="#ffda12" stroke-width="16" stroke-linecap="round"/>
  </g><g stroke="none">`);
 }
-function forest(){
+function forest(reverse=false){
+ const signFace=reverse?`<rect x="508" y="58" width="36" height="342" rx="7" fill="url(#REFpost)"/>
+ <ellipse cx="526" cy="60" rx="17" ry="5" fill="#53b07c"/>
+ <path d="M502 124h48v108h41l-65 75-65-75h41Z" transform="translate(3 6)" fill="#174d2d"/>
+ <path d="M502 124h48v108h41l-65 75-65-75h41Z" stroke="#fdeb6c" stroke-width="4" fill="#ffce20"/>`:`<g transform="translate(532 0) scale(.94)">
+ <path d="M-26 -4H26V440H-26Z" fill="#61746c"/><path d="M5 -4h21v444H5Z" fill="#91a49a"/>
+ <path d="M-58 137a72 72 0 1 1 116 0q27 44 0 85q27 42 0 85a72 72 0 1 1-116 0q-27-43 0-85-27-42 0-85Z" fill="#032f30" transform="translate(4 5)"/>
+ <path d="M-58 137a72 72 0 1 1 116 0q27 44 0 85q27 42 0 85a72 72 0 1 1-116 0q-27-43 0-85-27-42 0-85Z" fill="#12576a" stroke="#5f9d9c" stroke-width="3"/>
+ <g transform="translate(-39 54)" fill="none" stroke="#f4ffff" stroke-width="4" stroke-linecap="square">
+ <path d="M0 0h24v24H0zM54 0h24v24H54zM54 54h24v24H54zM0 34h19v8M33 1v12h10m0 11h-9v11H23m20 9V33h14v9h20m0-10h-8M38 57v15"/>
+ <path d="M9 9h6v6H9zM63 9h6v6h-6zM63 63h6v6h-6z" fill="white"/>
+ </g>
+ <g transform="translate(-22 122) rotate(-10)">
+ <path d="M-17-2c-2-11-10-14-22-15q1 16 14 19c4 17 23 28 43 19C35 14 31-14 13-13 3-13-3 1-14 1q9-6 8-15-12 1-11 12M-6 15q2 7-10 15 13 0 20-10" fill="#fff"/>
+ <circle cx="17" cy="1" r="2" fill="#12576a"/></g>
+ <g text-anchor="middle" fill="#fff" font-family="Noto,sans-serif" font-weight="700" font-size="20">
+ <text y="194">하늘을 나는</text><text y="224"><tspan fill="#feec89">고래</tspan> 봤어?</text>
+ <text y="254" font-size="18">QR을 찍어봐</text>
+ <text y="326" font-size="15">더 똑똑한</text><text y="354" font-size="20">공원 길찾기</text>
+ </g></g>`;
  const trees=Array.from({length:21},(_,i)=>{
   const x=i*43-20,y=305-40*Math.sin(i*.48),s=.6+Math.sin(i*3.77)*.25;
   return '<use href="#wood" transform="translate('+x+' '+y+') scale('+s+')" fill="'+(i%2?'#79c897':'#99d8a1')+'"/>';
  }).join('');
  const bloom=Array.from({length:6},(_,j)=>'<ellipse rx="5" ry="9" cy="-8" fill="#fffdf0" transform="rotate('+j*60+')"/>').join('');
  const flowers=[[493,429,.8],[527,397,1.2],[560,409,.65],[600,359,.8],[642,401,1],[706,340,.65],[721,460,1.35],[292,416,.65],[200,385,.55],[150,431,.9],[107,380,.75],[63,443,1.3]].map(([x,y,s])=>'<use href="#bloom" transform="translate('+x+' '+y+') scale('+s+')"/>').join('');
- return framing('park',`<defs>
+ return framing(reverse?'flowerSide':'park',`<defs>
  <linearGradient id="REFsky" x2="0" y2="1"><stop stop-color="#9fe5c1"/><stop offset=".55" stop-color="#f6ffd9"/></linearGradient>
  <linearGradient id="REFground" x2=".8" y2=".8"><stop stop-color="#98e26d"/><stop offset="1" stop-color="#2aab72"/></linearGradient>
  <linearGradient id="REFpost"><stop stop-color="#004333"/><stop offset=".5" stop-color="#07895a"/><stop offset="1" stop-color="#00553d"/></linearGradient>
@@ -144,11 +163,8 @@ function forest(){
  <path d="M23-18L75-3l-6 267 88-103-73 134-4 62H22L49 167Z" fill="#094a37"/>
  <g fill="#07583c"><circle r="134" cx="18" cy="47"/><circle r="95" cx="117" cy="-1"/><circle r="63" cx="196" cy="-19"/><circle r="112" cx="705" cy="-38"/><circle r="137" cx="799" cy="58"/></g>
  <g fill="none" stroke="#066343" stroke-width="4"><path d="M345 96q13-2 21 8 3-12 17-15M395 65q8-1 15 7 1-9 13-12"/></g>
- <rect x="508" y="58" width="36" height="342" rx="7" fill="url(#REFpost)"/>
- <ellipse cx="526" cy="60" rx="17" ry="5" fill="#53b07c"/>
- <path d="M502 124h48v108h41l-65 75-65-75h41Z" transform="translate(3 6)" fill="#174d2d"/>
- <path d="M502 124h48v108h41l-65 75-65-75h41Z" stroke="#fdeb6c" stroke-width="4" fill="#ffce20"/>
- <path d="M0 325Q174 324 341 480H0M800 271Q757 327 610 334T393 410L532 480H800Z" fill="#096242"/>
+ ${signFace}
+ <path d="M0 325Q174 324 341 480H0M800 271Q731 325 637 367T394 416L532 480H800Z" fill="#096242"/>
  <path d="M0 386Q132 365 271 480H0M800 337Q605 376 457 480H800Z" fill="#004333"/>
  ${flowers}`);
 }
@@ -175,6 +191,10 @@ function diagram(id){
 function toolPanel(p){
  return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>도구와 방식을 고른 이유</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
 }
+function signPair(p){
+ const scene=forest(true).replace('0 0 800 480','369 22 313 436').replaceAll('wood','backWood').replaceAll('bloom','backBloom');
+ return '<section class="sign-pair" aria-label="한 기둥에 설치한 두 면"><figure>'+previewButton(p,3,shot(p,3,p.photos[3]))+'<figcaption>고래 안내판 · 현장 사진<small>QR 연결 서비스 운영 종료</small></figcaption></figure><figure>'+scene+'<figcaption>노란 화살표 · 반대쪽 면<small>포트폴리오용 재구성</small></figcaption></figure></section>';
+}
 function narrative(p){
  const order={busan:[2,4,1,3],sub:[5,3,1,2,4]}[p.key]||p.story.map((_,n)=>n+1);
  const link=(id,n,label)=>'<a href="#'+id+'"><span>'+num(n)+'</span>'+label+'</a>';
@@ -182,7 +202,7 @@ function narrative(p){
  const rows=order.map((j,n)=>{
    const id=p.key+'-'+j;
    const content=id==='park-4'?'':'<p>'+p.story[j-1][1]+'</p>';
-   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+diagram(id)+content+example(p,j-1)+'</section>';
+   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+diagram(id)+content+(id==='park-2'?signPair(p):'')+example(p,j-1)+'</section>';
  }).join('');
  return {index,rows};
 }
@@ -207,7 +227,7 @@ const captions=[
  '월평균 250건 이상을 검수하며 반복 오류를 11가지로 나눠 확인 순서를 문서로 남겼습니다.',
  '7인 팀의 PM으로 새 팀원의 역할을 조율하고, 팀원들과 직접 길을 걸으며 음성 안내와 이동 경로를 확인했습니다.',
  '매달 빠져나가는 구독료 속에 숨은 돈을 찾아 나선 햄스터 탐정. 발표에서는 탐정 사무소 이야기로, 앱에서는 움직이는 캐릭터로 구독 관리를 풀어냈습니다.',
- '서울숲에 기둥형 안내 시설물을 새로 설치했습니다. 발밑의 꽃을 가리키는 노란 화살표와 AR 포토존으로 공원 이용 예절을 전했습니다.',
+ '한쪽에는 고래가 말을 거는 QR 안내판을, 다른 쪽에는 꽃을 가리키는 노란 화살표를 달았습니다. 서울숲을 걷는 동안 자연스럽게 공원 예절을 만나는 길찾기 서비스입니다.',
  '취재가 어려워진 시기에 같은 날 참여할 수 있는 단원 2~3명이 함께 쓰는 공동 기사를 제안했습니다.',
  '앱의 실행 여부와 요청을 받을 수 있는 상태를 구분했습니다. 장애와 복구를 감지하고 점검 결과와 운영 조치를 기록합니다.',
  '3D 전시장을 걷다가 그림 한 점을 선택하면 그 작가의 미술관이 열립니다. 관람객에게는 취향을 찾는 공간이자 예술인에게는 3D 포트폴리오입니다.'
@@ -276,7 +296,7 @@ const editions={
  map:['카카오 지도','새 담당자를 위한 장소 검수 가이드','데이터 운영','1주 → 3일','신규 담당자 인수인계 기간 단축'],
  busan:['부산이음길','출발 전에 확인하는 길의 경사와 목적지','자율 프로젝트','SSAFY Best Member','자율 프로젝트 개인 수상'],
  sub:['애낌','매달 사라지는 구독료의 행방을 찾아서','특화프로젝트','SSAFY Best Member','특화프로젝트 개인 수상 · 팀 우수상(캠퍼스 3위)'],
- park:['서울숲 길찾기','노란 화살표 끝에 작은 꽃이 있습니다','공공 서비스 디자인','서울특별시장상 창의상','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
+ park:['서울숲 길찾기','하늘을 나는 고래, 발밑에서 자라는 꽃','공공 서비스 디자인','서울특별시장상 창의상','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
  press:['울림 17기','23명의 일정에서 함께 취재할 날을 찾다','기자단 운영','2~3인 공동 취재','연합 기사 작성 · 차기 기수 선발 면접관 참여'],
  ops:['Ops-Monitor','장애가 시작된 순간부터 복구까지','운영 자동화','테스트 함수 48개','장애 감지 · 복구 · 리포트 저장 등 검증 항목 작성'],
  art:['ARNNECT','누가 그렸는지 몰라도 마음이 가는 그림','UX/UI 설계','작가별 3D 미술관','신진 예술인의 작품을 모은 포트폴리오']
@@ -447,7 +467,7 @@ const slides=[
  ['김지윤　/　교육 운영 · 서비스 기획','<em>Flow</em><span>maker<i>.</i></span>','한 사람씩 이야기를 듣고,<br>각자가 잘할 수 있는 역할을 함께 찾습니다.','프로젝트 보기','work'],
  ['SSAFY　/　교육 운영','다섯 곳의 일정,<br><em>하나의 기준.</em>','캠퍼스마다 다른 방문 일정을 모아<br>출발 전 안내부터 현장 인증, 정산까지 조율했습니다.','필드트립 보기','trip'],
  ['애낌　/　기획 · 프론트엔드','구독료는 어디로<br><em>사라졌을까?</em>','기존 요금과 혜택을 적용한 요금을 나란히 놓고<br>조건을 확인한 자리에서 바로 신청할 수 있게 했습니다.','애낌 보기','sub'],
- ['서울숲　/　프로젝트 리더','발밑의 꽃을<br><em>보셨나요?</em>','서울숲에 초록색 기둥형 안내 시설물을 새로 설치했습니다.<br>노란 화살표는 풀 아래에서 자라는 꽃을 가리킵니다.','서울숲 보기','park']
+ ['서울숲　/　프로젝트 리더','발밑의 꽃을<br><em>보셨나요?</em>','같은 기둥의 한쪽에는 하늘을 나는 고래를,<br>다른 쪽에는 꽃을 가리키는 화살표를 담았습니다.','서울숲 보기','park']
 ];
 let scene=0,elapsed=0;
 const sceneButtons=[...document.querySelectorAll('.tracks-nav button')];
