@@ -74,8 +74,8 @@ const captions=[
 const contributions=[
  ['교육 운영 · 필드트립 주 담당자','5개 캠퍼스 공통 가이드 배포'],
  ['장소 데이터 운영 지원','신규 담당자 인수인계 1주 → 3일'],
- ['팀장 · PM · 안드로이드 개발','SSAFY Best Member 선정'],
- ['서비스 기획 · 프론트엔드 개발','SSAFY 특화프로젝트 우수상 · 팀 수상'],
+ ['팀장 · PM · 안드로이드 개발','SSAFY 자율 프로젝트 Best Member 선정'],
+ ['서비스 기획 · 프론트엔드 개발','SSAFY Best Member · 팀 우수상(캠퍼스 3위)'],
  ['제안자 · 프로젝트 리더','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
  ['기자단 기장 · 공동 취재','23명 일정 조율 · 차기 기수 선발 면접관'],
  ['개인 개발 · 운영 자동화','단위 테스트 48개 · GitHub Actions 연동'],
@@ -101,16 +101,72 @@ function artwork(p){
   }
 }
 function cover(p){return '<div class="artwork art-'+p.key+'" aria-hidden="true">'+artwork(p)+'</div>'}
-function processArt(p){
- if(p.photos)return photos(p);
- const steps={
- trip:[['출발 전','캠퍼스별 일정과 방문지 취합'],['현장','포토스탬프로 참여 인증'],['정산','결과보고서와 영수증 대조']],
- map:[['250건 이상','월평균 장소 검수량'],['11가지','반복 오류 유형'],['1주 → 3일','인수인계 기간']],
- press:[['23명','기자단 일정 관리'],['2~3명','연합 기사 취재 단위'],['다음 기수','선발 면접관 참여']],
- ops:[['Docker Compose','실행 환경 구성'],['Health Check','서비스 상태 확인'],['Webhook','리포트 전송']],
- art:[['UX/UI','전시 서비스 화면 설계'],['이용정책','초상권과 저작권 검토'],['발표','발표 자료 제작과 발표']]
+function processLine(key){
+ const paths={
+  date:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4',
+  photo:'M3 7h5l2-3h4l2 3h5v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
+  receipt:'M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 7h6M9 11h6M9 15h3',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6',
+  doc:'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h6',
+  check:'M3 5h18v12H3zM8 21h8m-4 0v-4M9 11l2 2 4-4',
+  chat:'M3 4h18v13H11l-5 4v-4H3zM7 9h10M7 12h6',
+  pen:'M4 20l1-5L17 3l4 4L9 19zM14 6l4 4M13 20h8',
+  server:'M3 4h18v6H3zM3 14h18v6H3zM7 7h1m-1 10h1',
+  pulse:'M2 12h5l3-8 4 16 3-8h5',
+  send:'m3 10 18-7-7 18-3-8zM11 13 21 3',
+  layout:'M3 4h18v16H3zM3 9h18M10 9v11',
+  policy:'M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5zM8 12l3 3 5-6',
+  show:'M2 4h20M4 4v12h16V4M12 16v5m-4 0 4-3 4 3M8 12l3-3 2 2 3-3'
  };
- return '<div class="sequence">'+steps[p.key].map(([v,l])=>'<div><b>'+v+'</b><span>'+l+'</span></div>').join('')+'</div>';
+ const series={
+  trip:[['date','출발 전','일정과 방문지 취합'],['photo','현장 활동','포토스탬프 인증'],['receipt','활동비 정산','보고서와 영수증 대조']],
+  map:[['search','월 250건 이상','장소 정보 검수'],['doc','오류 11가지','유형별 확인 순서'],['check','개발 서버','수정 결과 확인']],
+  press:[['chat','참여 가능일','개별 요청 확인'],['date','23명 일정표','취재와 제출일 조율'],['pen','공동 기사','2~3인 단위 취재']],
+  ops:[['server','실행 환경','Docker Compose'],['pulse','상태 점검','Health Check'],['send','결과 전송','Webhook']],
+  art:[['layout','화면 설계','UX/UI'],['policy','이용정책','초상권과 저작권 검토'],['show','팀 발표','자료 제작과 발표']]
+ };
+ return '<ol class="process-line">'+series[key].map(([pic,title,desc])=>'<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[pic]+'"/></svg><b>'+title+'</b><span>'+desc+'</span></li>').join('')+'</ol>';
+}// Project introductions, artwork and in-page navigation.
+const editions={
+ trip:['SSAFY 필드트립','다섯 캠퍼스의 일정을 하나의 가이드로','교육 운영','전국 5개 캠퍼스','공통 가이드 작성 · 현장 운영 · 정산 확인'],
+ map:['카카오 지도','새 담당자를 위한 장소 검수 가이드','데이터 운영','1주 → 3일','신규 담당자 인수인계 기간 단축'],
+ busan:['부산이음길','출발 전에 내게 맞는 길을 고르도록','자율 프로젝트','SSAFY Best Member','자율 프로젝트 개인 수상'],
+ sub:['애낌','구독료를 비교하고 혜택을 신청하는 곳','특화프로젝트','SSAFY Best Member','특화프로젝트 개인 수상 · 팀 우수상(캠퍼스 3위)'],
+ park:['서울숲 길찾기','공원에 온 이유에 따라 달라지는 길','공공 서비스','서울특별시장상 창의상','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
+ press:['울림 17기','23명의 취재 일정을 연결한 공동 기사','기자단 운영','2~3인 공동 취재','연합 기사 작성 · 차기 기수 선발 면접관 참여'],
+ ops:['Ops-Monitor','서비스 점검부터 결과 알림까지','운영 자동화','단위 테스트 48개','GitHub Actions로 지속적 통합 구성'],
+ art:['ARNNECT','신진 예술가를 위한 온라인 전시 공간','UX/UI 설계','이용정책 정리','초상권 및 저작권 검토 내용 반영']
+};
+function handset(p){
+ return '<span class="shell" aria-hidden="true"><span class="glass">'+screenShot(p,0)+screenShot(p,1)+'</span></span>';
+}
+function illustration(p){
+ switch(p.key){
+  case 'trip':return '<div class="file-art">'+$('.documents .bundle').outerHTML+'</div>';
+  case 'map':return '<div class="street-sheet"><div>'+artwork(p).replaceAll('town','district')+'</div></div><div class="map-ticket"><b>11<small>가지</small></b><span>반복 오류 유형</span></div>';
+  case 'busan':return '<svg class="wayfinding" viewBox="0 0 600 500"><path d="M-50 385 148 80 495 285 620 135M70 70l530 326M15 365 347 33M460 485l187-302M22 140l384 315"/><path class="footpath" d="M71 340C50 183 150 169 214 252S470 441 523 140"/><circle cx="71" cy="340" r="11"/><path class="destination" d="M523 140c-8-9-33-32-33-55a33 33 0 1 1 66 0c0 23-25 46-33 55Z"/><circle cx="523" cy="84" r="10"/></svg>'+
+  '<button type="button" class="switch-screen" aria-label="다음 부산이음길 화면 보기">'+handset(p)+'</button>'+
+  '<div class="demo-bar" role="group" aria-label="부산이음길 화면 미리보기"><button class="demo-step" aria-pressed="true">이용 유형</button><button class="demo-step" aria-pressed="false">음성 입력</button><button class="demo-play" aria-label="화면 전환 일시 정지"></button><button class="demo-zoom" aria-label="현재 화면 확대">'+icon('expand')+'</button></div>';
+  case 'sub':return '<div class="comparison">'+shot(p,1)+shot(p,0)+'</div>';
+  case 'park':return '<div class="park-print"><b>Seoul Forest</b>'+shot(p,0)+'<span>서울디자인거버넌스 <i>2022</i></span></div>';
+  case 'press':return '<div class="press-sheet"><small>문화체육관광부　/　대학생 기자단</small><b>울림 <i>17</i></b><div></div><span>포트폴리오용 재구성</span></div><div class="press-id"><i></i>PRESS<b>기자단 기장</b><span>2022</span></div>';
+  case 'ops':return '<div class="monitor"><div><i></i><i></i><i></i>Ops-Monitor</div><svg viewBox="0 0 440 124"><path d="M0 58h83l16-21 19 21h47l15-43 30 96 19-53h32l17-12 7 12h52l14-36 17 58 13-22h59"/></svg><span>Health Check　→　Webhook</span></div><div class="tests"><b>48</b> Unit tests</div>';
+  case 'art':return '<div class="exhibit"><div></div><div></div><div></div><b>Arnnect</b></div>';
+ }
+}
+function detailView(p,i){
+ const [name,tagline,kind,outcome,caption]=editions[p.key];
+ const [,,introText,headings,tools]=cases[i];
+ const lead=p.key==='busan'?'저시력자는 음성으로 목적지를 입력하고, 보행약자는 경로를 고르기 전에 경사로를 확인할 수 있는 길찾기 앱입니다.':introText;
+ const period=p.when.includes('프로젝트')?p.when:p.key==='trip'?'2026.09 – 재직 중':p.when;
+ const poster='<div class="poster"><div class="wrap poster-inner"><div class="poster-text"><div class="pretitle">'+kind+'<i></i>'+p.name.split(' · ')[0]+'</div><h2 tabindex="-1">'+name+'</h2><h3>'+tagline+'</h3><p>'+lead+'</p></div>'+
+ '<div class="visual" '+(p.key==='busan'?'data-view="0"':'aria-hidden="true"')+'>'+illustration(p)+'</div></div></div>';
+ const facts='<dl class="facts"><div><dt>'+(p.when.includes('프로젝트')?'구성':'기간')+'</dt><dd>'+period.replace(' / ','<br>')+'</dd></div><div><dt>맡은 일</dt><dd>'+p.role+'</dd></div><div><dt>결과</dt><dd><strong>'+outcome+'</strong><span>'+caption+'</span></dd></div></dl>';
+ const index='<aside class="story-nav"><h3>프로젝트 기록</h3>'+p.story.map(([label],j)=>'<a href="#'+p.key+'-'+(j+1)+'"><span>'+num(j+1)+'</span>'+label+'</a>').join('')+'</aside>';
+ const rows=p.story.map(([,body],j)=>'<section tabindex="-1" class="note" id="'+p.key+'-'+(j+1)+'"><div><span>'+num(j+1)+'</span><h4>'+headings[j]+'</h4></div><p>'+body+'</p></section>').join('');
+ const choices=tools.length?'<div class="choices"><h4>도구와 활용 이유</h4>'+tools.map(([t,why])=>'<details><summary>'+t+'</summary><p>'+why+'</p></details>').join('')+'</div>':'';
+ const media=p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos?photos(p):processLine(p.key);
+ return '<div class="reading">'+poster+'<div class="wrap article-wrap">'+facts+'<div class="story-grid">'+index+'<div class="story-body">'+media+rows+choices+'</div></div></div></div>';
 }
 order.forEach((i,pos)=>{
  const p=projects[i];
@@ -120,12 +176,10 @@ order.forEach((i,pos)=>{
  tiles.append(tile);
 });
 projects.forEach((p,i)=>{
- const [,name,overview,prompts,tools]=cases[i];
+
  const card=document.createElement('article');
  card.id=p.key;card.className='case';card.hidden=true;
- const rows=p.story.map(([label,body],j)=>'<section tabindex="-1" class="note" id="'+p.key+'-'+(j+1)+'"><div><span>'+num(j+1)+'</span><h4>'+prompts[j]+'</h4></div><p>'+body+'</p></section>').join('');
- const choices=tools.length?'<div class="choices"><h4>도구와 활용 이유</h4>'+tools.map(([t,why])=>'<details><summary>'+t+'</summary><p>'+why+'</p></details>').join('')+'</div>':'';
- card.innerHTML='<div class="reading"><small>'+p.name+'</small><h2 tabindex="-1">'+name+'</h2><div class="context"><p>'+overview+'</p><dl>'+(p.when.includes('프로젝트')?'':'<dt>'+(p.key==='trip'?'재직':'기간')+'</dt><dd>'+(p.key==='trip'?'2026.09 입사 · 재직 중':p.when)+'</dd>')+'<dt>역할</dt><dd>'+p.role+'</dd><dt>결과</dt><dd>'+p.result+'</dd></dl></div>'+processArt(p)+rows+choices+'</div>'+
+ card.innerHTML=detailView(p,i)+
  '<div class="paper"><small>'+p.name+'</small><h3>'+p.title+'</h3><p>'+p.when+' · '+p.role+'</p><strong>'+p.result+'</strong>'+story(p)+photos(p,true)+'</div>';
  cards.append(card);
  card.querySelectorAll('.gallery button').forEach(btn=>btn.onclick=()=>{active=p;showPhoto(Number(btn.dataset.index))});
@@ -159,13 +213,15 @@ function route(hash,restore){
  for(const item of cards.children)item.hidden=item.id!==key;
  let target=dest;
  if(inner){
+  reader.dataset.key=key;
   if(!subset().includes(selected))filter(0);
   const list=subset(),n=list.indexOf(selected);
   $('#position').textContent=num(n+1)+' / '+num(list.length);
   for (const step of [-1,1]){
    const a=$(step===1?'#nextCase':'#prevCase'),j=list[(n+step+list.length)%list.length];
    a.href='#'+projects[j].key;
-   a.innerHTML=step===1?names[j]+icon('arrow'):icon('arrow','left')+names[j];
+   const title='<span><small>'+(step===1?'다음 프로젝트':'이전 프로젝트')+'</small>'+names[j]+'</span>';
+   a.innerHTML=step===1?title+icon('arrow'):icon('arrow','left')+title;
   }
   document.title=names[selected]+' — 김지윤';
   if(dest.id===key)target=reader;
@@ -364,7 +420,18 @@ function renderScroll(){
  });
  const progress=travel.toFixed(4);
  if(intro.style.getPropertyValue('--travel')!==progress)intro.style.setProperty('--travel',progress);
- if(reading)return;
+ if(reading){
+  const currentCase=cards.children[selected];
+  const links=currentCase.querySelectorAll('.story-nav a');
+  let currentNote=-1;
+  links.forEach((link,i)=>{if($(link.hash).getBoundingClientRect().top<=top+110)currentNote=i});
+  if(y>=extent-5)currentNote=links.length-1;
+  links.forEach((link,i)=>{
+   if(currentNote===i)link.setAttribute('aria-current','location');
+   else link.removeAttribute('aria-current');
+  });
+  return;
+ }
  lead.style.setProperty('--inked',ink.toFixed(3));
  if(feature.dataset.current!==String(current)){
   feature.dataset.current=current;
@@ -405,7 +472,7 @@ renderScroll();
 const share=$('#share'),urlField=$('#copy-url');
 let copiedTimer;
 share.onclick=async()=>{
- const url=location.protocol==='file:'?'https://yooneverse.github.io/':location.origin+location.pathname;
+ const url=(location.protocol==='file:'?'https://yooneverse.github.io/':location.origin+location.pathname)+(selected<0?'':location.hash);
  try{
   await navigator.clipboard.writeText(url);
   $('#share span').textContent='링크를 복사했어요';
@@ -415,4 +482,81 @@ share.onclick=async()=>{
   urlField.value=url;urlField.hidden=false;urlField.focus();urlField.select();
  }
 };
+// The preview uses the two approved screenshots, never the microphone.
+const demo=$('#busan .visual');
+const playPreview=demo.querySelector('.demo-play');
+const steps=[...demo.querySelectorAll('.demo-step')];
+const busan=projects.find(p=>p.key==='busan');
+const cameo=$('.access');
+const demoButton=demo.querySelector('.switch-screen');
+const teaser=document.createElement('button');
+teaser.className='switch-screen';
+teaser.innerHTML=handset(busan);
+cameo.querySelector('.device').replaceWith(teaser);
+cameo.removeAttribute('aria-hidden');
+$('.spread').removeAttribute('aria-hidden');
+let screenNo=0,clockId,previewPaused=reduced.matches,shown=false,teaserShown=false;
+function chooseScreen(index){
+ screenNo=index;
+ demo.dataset.view=cameo.dataset.view=String(index);
+ steps.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ const text=busan.photos[index]+' 화면 · '+busan.photos[1-index]+' 화면 보기';
+ demoButton.setAttribute('aria-label',text);
+ teaser.setAttribute('aria-label',text);
+ cameo.querySelector('.sound').lastChild.textContent=index?'음성 입력':'이용 유형';
+ demo.querySelector('.demo-zoom').setAttribute('aria-label',busan.photos[index]+' 확대');
+}
+function scheduleDemo(){
+ clearTimeout(clockId);
+ const onPage=shown&&selected===projects.indexOf(busan);
+ const onHome=teaserShown&&selected<0&&!paused&&(compact.matches||feature.dataset.current==='2');
+ if(!document.hidden&&!zoom.open&&!previewPaused&&(onPage||onHome)){
+  clockId=setTimeout(()=>{chooseScreen(1-screenNo);scheduleDemo()},4200);
+ }
+}
+function updatePlayback(stop){
+ previewPaused=stop;
+ playPreview.setAttribute('aria-label',stop?'화면 전환 재생':'화면 전환 일시 정지');
+ playPreview.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+(stop?'M5 3L16 10 5 17Z':'M7 4v12M13 4v12')+'"/></svg>';
+ scheduleDemo();
+}
+function selectStep(i){
+ chooseScreen(i);
+ updatePlayback(true);
+}
+function toggleStep(){selectStep(1-screenNo)}
+steps.forEach((btn,i)=>btn.onclick=()=>selectStep(i));
+playPreview.onclick=()=>updatePlayback(!previewPaused);
+for(const button of [teaser,demoButton]){
+ let touch=null,swiped=false;
+ button.addEventListener('touchstart',e=>{touch=e.touches[0];swiped=false},{passive:true});
+ button.addEventListener('touchend',e=>{
+  if(!touch)return;
+  const dx=e.changedTouches[0].clientX-touch.clientX;
+  if(Math.abs(dx)>34&&Math.abs(dx)>1.4*Math.abs(e.changedTouches[0].clientY-touch.clientY)){
+   swiped=true;toggleStep();
+  }
+  touch=null;
+ },{passive:true});
+ button.onclick=e=>{if(!swiped||e.detail===0)toggleStep();swiped=false};
+ button.onpointerdown=e=>{if(e.pointerType!=='touch')swiped=false};
+ button.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();toggleStep()}};
+}
+demo.querySelector('.demo-zoom').onclick=()=>{active=busan;showPhoto(screenNo);scheduleDemo()};
+zoom.addEventListener('close',()=>{if(active===busan)chooseScreen(photoIndex);scheduleDemo()});
+const demoObserver=new IntersectionObserver(entries=>{
+ for(const e of entries){
+  if(e.target===demo)shown=e.isIntersecting;
+  if(e.target===cameo)teaserShown=e.isIntersecting;
+ }
+ scheduleDemo();
+},{threshold:.2});
+demoObserver.observe(cameo);
+demoObserver.observe(demo);
+new MutationObserver(scheduleDemo).observe(feature,{attributes:true,attributeFilter:['data-current']});
+motion.addEventListener('click',scheduleDemo);
+document.addEventListener('visibilitychange',scheduleDemo);
+reduced.addEventListener('change',()=>updatePlayback(reduced.matches));
+chooseScreen(0);
+updatePlayback(previewPaused);
 size();run();
