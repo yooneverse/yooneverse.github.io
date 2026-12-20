@@ -59,9 +59,100 @@ const glyphs={
  display:'M2 4h20v13H2zM12 17v4m-4 0h8M10 8l5 3-5 3z'
 };
 function pict(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+glyphs[name]+'"/></svg>'}
-function masthead(){
- return '<div class="edition" aria-hidden="true"><div class="issue"><small>문화체육관광부 대학생 기자단</small><i>2022</i></div><strong>울림</strong><div class="ripples">'+Array.from({length:13},(_,i)=>'<i style="--n:'+i+'"></i>').join('')+'</div><div class="issue-end"><b>17</b><small>기장 · 공동 취재<br>포트폴리오용 재구성</small></div></div>';
+// Original vector illustrations. Different IDs keep the cover and the article independent.
+function framing(id,art){
+ return ('<svg class="feature-drawing" aria-hidden="true" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice"><g stroke="none">'+art+'</g></svg>').replaceAll('REF',id+'-');
 }
+function reporter(id){
+ const signal=Array.from({length:87},(_,i)=>{
+  const x=i*10-30, y=6+Math.pow(Math.abs(Math.cos(i*1.31)*Math.sin(.17*i)),1.45)*(45+59*Math.sin(i*.08)**2);
+  return '<path d="M'+x+' '+(242-y)+'v'+(2*y)+'"/>';
+ }).join('');
+ return framing(id,`
+ <defs>
+ <linearGradient id="REFsilver"><stop stop-color="#292929"/><stop offset=".09" stop-color="#aaa"/><stop offset=".18" stop-color="white"/><stop offset=".26" stop-color="#aaa"/><stop offset=".53" stop-color="#444"/><stop offset=".82" stop-color="#191919"/><stop offset="1" stop-color="#888"/></linearGradient>
+ <linearGradient id="REFgrip"><stop stop-color="#0a0a0a"/><stop offset=".2" stop-color="#484848"/><stop offset=".43" stop-color="#232323"/><stop offset=".83" stop-color="#050505"/><stop offset="1" stop-color="#242424"/></linearGradient>
+ <linearGradient id="REFflag" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#f4f4f4"/><stop offset="1" stop-color="#c7c7c7"/></linearGradient>
+ <radialGradient id="REFmic" cx=".26" cy=".18" r=".85"><stop stop-color="#848484"/><stop offset=".35" stop-color="#444"/><stop offset=".7" stop-color="#1b1b1b"/><stop offset="1" stop-color="#060606"/></radialGradient>
+ <pattern id="REFmesh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.7" fill="black"/><path d="M0 0H5V5" stroke="#fff" opacity=".25" stroke-width=".65"/></pattern>
+ <path id="REFhead" d="M-97 -5C-97-74-60-101 0-101S97-74 97-5V63Q97 120 45 126H-45Q-97 120-97 63Z"/>
+ </defs>
+ <g fill="none" stroke="#8b8b8b" stroke-width="3.3" opacity=".33">${signal}</g>
+ <g transform="translate(467 123) rotate(29)">
+ <path d="M-46 82H46L36 490H-36Z" fill="url(#REFgrip)"/>
+ <path d="M-40 271H40V284H-40Z" fill="url(#REFsilver)"/>
+ <use href="#REFhead" fill="url(#REFmic)"/><use href="#REFhead" fill="url(#REFmesh)" opacity=".68"/>
+ <path d="M-95 55Q0 74 95 55" stroke="#040404" stroke-width="6" fill="none"/>
+ <path d="M-95 53Q0 72 95 53" stroke="url(#REFsilver)" stroke-width="4" fill="none"/>
+ <g transform="translate(-7 136)">
+ <path d="M-119 0L74 3 119-12-61-18Z" fill="#ddd"/>
+ <path d="M74 3l45-15v106l-45 22Z" fill="#a6a6a6"/>
+ <path d="M-119 0L74 3V116L-119 112Z" fill="url(#REFflag)"/>
+ <text transform="rotate(1)" x="-21" y="75" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="49" letter-spacing="-3" fill="#131313">PRESS</text>
+ <path d="M87 26l19-7m-19 12 19-7M87 83l19-8" stroke="#262626" stroke-width="2"/>
+ </g></g>`);
+}
+function places(id){
+ const cells=[];
+ for(let iy=-5;iy<=5;iy++)for(let ix=-5;ix<=5;ix++){
+  const x=405+92*(ix-iy),y=330+45*(ix+iy);
+  if(x< -110||x>910||y>570||y<130)continue;
+  const h=ix===0||iy===0?6:8+(Math.abs(23*ix-13*iy)%5)*9;
+  const shade=['#252528','#323235','#393939','#29292a'][Math.abs(ix*5+iy*7)%4];
+  cells.push([y,'<g transform="translate('+x+' '+(y-h)+')"><path d="M-79 0L0 38V'+(38+h)+'L-79 '+h+'Z" fill="#181818"/><path d="M79 0L0 38V'+(38+h)+'L79 '+h+'Z" fill="#090909"/><path d="M-79 0L0-38 79 0 0 38Z" fill="'+shade+'" stroke="#454545" stroke-width="1.4"/></g>']);
+ }
+ const blocks=cells.sort((a,b)=>a[0]-b[0]).map(c=>c[1]).join('');
+ return framing(id,`<defs>
+ <linearGradient id="REFfog" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#101011"/><stop offset=".59" stop-color="#101011" stop-opacity="0"/></linearGradient>
+ <linearGradient id="REFsun" x1="0" y1="0" x2=".73" y2="1"><stop stop-color="#fff383"/><stop offset=".45" stop-color="#ffde15"/><stop offset="1" stop-color="#ffb900"/></linearGradient>
+ <path id="REFpin" d="M400 311C385 286 287 198 287 147a113 113 0 1 1 226 0C513 208 418 286 400 311Z"/>
+ </defs>
+ <rect width="800" height="480" fill="#101011"/>${blocks}
+ <rect width="800" height="480" fill="url(#REFfog)"/>
+ <path d="M-18 436L130 363 240 414 401 334 571 415 901 249" stroke="#080808" stroke-width="18" fill="none"/>
+ <path d="M-18 436L130 363 240 414 401 334 571 415 901 249" stroke="#ffdb12" stroke-width="7.5" fill="none"/>
+ <g fill="#101010" stroke="#ffdc1d" stroke-width="6"><circle cx="130" cy="363" r="10"/><circle cx="571" cy="415" r="10"/></g>
+ <ellipse cx="401" cy="332" rx="82" ry="33" fill="#f5d000" opacity=".18"/>
+ <ellipse cx="401" cy="332" rx="54" ry="21" fill="#101010" stroke="#ffdc19" stroke-width="5"/>
+ <ellipse cx="401" cy="331" rx="23" ry="9" fill="#ffdc19"/>
+ <use href="#REFpin" x="8" y="6" fill="#b17b00"/><use href="#REFpin" fill="url(#REFsun)"/>
+ <circle cx="400" cy="144" r="68" fill="#121213"/><path d="M367 144l23 23 44-46" fill="none" stroke="#ffda12" stroke-width="16" stroke-linecap="round"/>
+ </g><g stroke="none">`);
+}
+function forest(){
+ const trees=Array.from({length:21},(_,i)=>{
+  const x=i*43-20,y=305-40*Math.sin(i*.48),s=.6+Math.sin(i*3.77)*.25;
+  return '<use href="#wood" transform="translate('+x+' '+y+') scale('+s+')" fill="'+(i%2?'#79c897':'#99d8a1')+'"/>';
+ }).join('');
+ const bloom=Array.from({length:6},(_,j)=>'<ellipse rx="5" ry="9" cy="-8" fill="#fffdf0" transform="rotate('+j*60+')"/>').join('');
+ const flowers=[[493,429,.8],[527,397,1.2],[560,409,.65],[600,359,.8],[642,401,1],[706,340,.65],[721,460,1.35],[292,416,.65],[200,385,.55],[150,431,.9],[107,380,.75],[63,443,1.3]].map(([x,y,s])=>'<use href="#bloom" transform="translate('+x+' '+y+') scale('+s+')"/>').join('');
+ return framing('park',`<defs>
+ <linearGradient id="REFsky" x2="0" y2="1"><stop stop-color="#9fe5c1"/><stop offset=".55" stop-color="#f6ffd9"/></linearGradient>
+ <linearGradient id="REFground" x2=".8" y2=".8"><stop stop-color="#98e26d"/><stop offset="1" stop-color="#2aab72"/></linearGradient>
+ <linearGradient id="REFpost"><stop stop-color="#004333"/><stop offset=".5" stop-color="#07895a"/><stop offset="1" stop-color="#00553d"/></linearGradient>
+ <g id="wood"><path d="M-7 0l4-103h5L8 0Z" fill="#12684b"/><path d="M-56-112C-57-184-23-245 4-245c31 0 60 87 56 142S-58-45-56-112Z"/><path d="M0-12v-185m-29 58 29 32 28-36M0-157l17-19" fill="none" stroke="#105138" opacity=".48" stroke-width="4"/></g>
+ <g id="bloom"><path d="M0 0v42" stroke="#9ee475" stroke-width="3"/><path d="M0 32Q-22 28-21 12Q-2 14 0 32Q4 14 19 15Q17 31 0 32" fill="#8ae272"/>${bloom}<circle r="5" fill="#ffbe18"/></g>
+ </defs>
+ <rect width="800" height="480" fill="url(#REFsky)"/>
+ <circle cx="282" cy="130" r="78" fill="#fffaad"/>
+ <path d="M0 209Q178 151 317 217T800 142V390H0Z" fill="#b9ebac"/>${trees}
+ <path d="M0 276Q161 218 386 272T800 239V480H0Z" fill="url(#REFground)"/>
+ <path d="M302 255C619 296 130 323 373 371Q513 392 604 480H284C246 406 139 386 253 336S457 283 302 255" fill="#edf4b1"/>
+ <use href="#wood" transform="translate(128 311) scale(1.02)" fill="#30ab6c"/><use href="#wood" transform="translate(212 285) scale(.71)" fill="#60c262"/>
+ <use href="#wood" transform="translate(751 284) scale(1.24)" fill="#087354"/><use href="#wood" transform="translate(687 318) scale(.82)" fill="#229f69"/>
+ <path d="M0 283Q147 290 227 360Q52 326 0 378M800 262Q692 261 562 330T322 353Q395 420 800 450Z" fill="#07835a"/>
+ <path d="M23-18L75-3l-6 267 88-103-73 134-4 62H22L49 167Z" fill="#094a37"/>
+ <g fill="#07583c"><circle r="134" cx="18" cy="47"/><circle r="95" cx="117" cy="-1"/><circle r="63" cx="196" cy="-19"/><circle r="112" cx="705" cy="-38"/><circle r="137" cx="799" cy="58"/></g>
+ <g fill="none" stroke="#066343" stroke-width="4"><path d="M345 96q13-2 21 8 3-12 17-15M395 65q8-1 15 7 1-9 13-12"/></g>
+ <rect x="508" y="58" width="36" height="342" rx="7" fill="url(#REFpost)"/>
+ <ellipse cx="526" cy="60" rx="17" ry="5" fill="#53b07c"/>
+ <path d="M502 124h48v108h41l-65 75-65-75h41Z" transform="translate(3 6)" fill="#174d2d"/>
+ <path d="M502 124h48v108h41l-65 75-65-75h41Z" stroke="#fdeb6c" stroke-width="4" fill="#ffce20"/>
+ <path d="M0 325Q174 324 341 480H0M800 271Q757 327 610 334T393 410L532 480H800Z" fill="#096242"/>
+ <path d="M0 386Q132 365 271 480H0M800 337Q605 376 457 480H800Z" fill="#004333"/>
+ ${flowers}`);
+}
+$('.handover .guide').insertAdjacentHTML('afterbegin',places('placesStory'));
 const diagrams={
  'trip-1':[['calendar','캠퍼스별','방문지 · 일정'],['people','운영 담당자','기준 · 안내 시점'],['guide','교육생','참여 기록 · 증빙']],
  'map-3':[['lookup','실제 사례','판단 근거 파악'],['guide','검수 가이드','11개 유형별 확인'],['tasks','인수인계','1주 → 3일']],
@@ -142,9 +233,9 @@ function artwork(p){
     case 'trip':return '<div class="trip-type">Field <em>Trip</em></div><div class="orbit"></div><div class="stamp">SSAFY　/　포트폴리오용 재구성</div>';
     case 'sub':return detective(p);
     case 'busan':return shot(p,0)+shot(p,1);
-    case 'map':return '<svg viewBox="0 0 600 350" aria-hidden="true"><defs><pattern id="town" width="146" height="156" patternUnits="userSpaceOnUse" patternTransform="rotate(26)"><path d="M0 0h146v156H0zM0 67h146M38 0v156M95 67v89" stroke="white" stroke-width="5"/></pattern></defs><rect width="600" height="350" fill="url(#town)"/><path d="M-50 35C173 167 194 50 350 224S496 287 640 375" stroke="#97c6d1" stroke-width="45"/><path d="M-20 303 581-15M229 384 397-10" stroke="white" stroke-width="13"/><path d="m6 290 130-69 69 33 92-47" stroke="#183c2e" stroke-dasharray="8 8" stroke-width="5"/><path d="M300 217c-36-38-56-68-56-94a56 56 0 0 1 112 0q0 40-56 94" fill="#152f26"/><circle cx="300" cy="122" r="21" fill="#ffe251"/></svg><span class="mapnum">1주 → 3일</span>';
-    case 'park':return shot(p,0);
-  case 'press':return masthead();
+    case 'map':return places('placesTile');
+    case 'park':return forest();
+  case 'press':return reporter('reportTile');
     case 'ops':return '<svg viewBox="0 0 500 160"><path d="M-2 86h139l18-29 21 29h32l22-73 38 130 27-57h32l12-21 13 21h150"/></svg><b>Ops-Monitor</b>';
     case 'art':return shot(p,0);
   }
@@ -201,14 +292,14 @@ function previewButton(p,i,body){
 function illustration(p){
  switch(p.key){
   case 'trip':return '<div class="file-art">'+$('.documents .bundle').outerHTML+'</div>';
-  case 'map':return '<div class="street-sheet"><div>'+artwork(p).replaceAll('town','district')+'</div></div><div class="map-ticket"><b>11<small>가지</small></b><span>반복 오류 유형</span></div>';
+  case 'map':return places('placesHero');
   case 'busan':return '<span class="route-line" aria-hidden="true"></span>'+
   '<button type="button" class="second-phone" aria-label="부산이음길 화면 전환"><span class="shell"><span class="glass">'+shot(p,1)+shot(p,0)+'</span></span></button>'+
   '<button type="button" class="switch-screen" aria-label="다음 부산이음길 화면 보기">'+handset(p)+'</button>'+
   '<div class="demo-bar" role="group" aria-label="부산이음길 화면 미리보기"><button class="demo-step" aria-pressed="true">이용 유형</button><button class="demo-step" aria-pressed="false">음성 입력</button><button class="demo-play" aria-label="화면 전환 일시 정지"></button><button class="demo-zoom" aria-label="현재 화면 확대">'+icon('expand')+'</button></div>';
   case 'sub':return previewButton(p,2,detective(p));
   case 'park':return previewButton(p,0,'<div class="park-print"><b>Seoul Forest</b>'+shot(p,0)+'<span>서울디자인거버넌스 <i>2022</i></span></div>');
-  case 'press':return masthead();
+  case 'press':return reporter('reportHero');
   case 'ops':return '<div class="monitor"><div><i></i><i></i><i></i>Ops-Monitor</div><svg viewBox="0 0 440 124"><path d="M0 58h83l16-21 19 21h47l15-43 30 96 19-53h32l17-12 7 12h52l14-36 17 58 13-22h59"/></svg><span>Health Check　→　Webhook</span></div><div class="tests"><b>48</b> Tests</div>';
   case 'art':return previewButton(p,0,shot(p,0));
  }
