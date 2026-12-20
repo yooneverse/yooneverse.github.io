@@ -119,11 +119,8 @@ function places(id){
  <circle cx="400" cy="144" r="68" fill="#121213"/><path d="M367 144l23 23 44-46" fill="none" stroke="#ffda12" stroke-width="16" stroke-linecap="round"/>
  </g><g stroke="none">`);
 }
-function forest(reverse=false){
- const signFace=reverse?`<rect x="508" y="58" width="36" height="342" rx="7" fill="url(#REFpost)"/>
- <ellipse cx="526" cy="60" rx="17" ry="5" fill="#53b07c"/>
- <path d="M502 124h48v108h41l-65 75-65-75h41Z" transform="translate(3 6)" fill="#174d2d"/>
- <path d="M502 124h48v108h41l-65 75-65-75h41Z" stroke="#fdeb6c" stroke-width="4" fill="#ffce20"/>`:`<g transform="translate(532 0) scale(.94)">
+function forest(){
+ const signFace=`<g transform="translate(532 0) scale(.94)">
  <path d="M-26 -4H26V440H-26Z" fill="#61746c"/><path d="M5 -4h21v444H5Z" fill="#91a49a"/>
  <path d="M-58 137a72 72 0 1 1 116 0q27 44 0 85q27 42 0 85a72 72 0 1 1-116 0q-27-43 0-85-27-42 0-85Z" fill="#032f30" transform="translate(4 5)"/>
  <path d="M-58 137a72 72 0 1 1 116 0q27 44 0 85q27 42 0 85a72 72 0 1 1-116 0q-27-43 0-85-27-42 0-85Z" fill="#12576a" stroke="#5f9d9c" stroke-width="3"/>
@@ -145,10 +142,9 @@ function forest(reverse=false){
  }).join('');
  const bloom=Array.from({length:6},(_,j)=>'<ellipse rx="5" ry="9" cy="-8" fill="#fffdf0" transform="rotate('+j*60+')"/>').join('');
  const flowers=[[493,429,.8],[527,397,1.2],[560,409,.65],[600,359,.8],[642,401,1],[706,340,.65],[721,460,1.35],[292,416,.65],[200,385,.55],[150,431,.9],[107,380,.75],[63,443,1.3]].map(([x,y,s])=>'<use href="#bloom" transform="translate('+x+' '+y+') scale('+s+')"/>').join('');
- return framing(reverse?'flowerSide':'park',`<defs>
+ return framing('park',`<defs>
  <linearGradient id="REFsky" x2="0" y2="1"><stop stop-color="#9fe5c1"/><stop offset=".55" stop-color="#f6ffd9"/></linearGradient>
  <linearGradient id="REFground" x2=".8" y2=".8"><stop stop-color="#98e26d"/><stop offset="1" stop-color="#2aab72"/></linearGradient>
- <linearGradient id="REFpost"><stop stop-color="#004333"/><stop offset=".5" stop-color="#07895a"/><stop offset="1" stop-color="#00553d"/></linearGradient>
  <g id="wood"><path d="M-7 0l4-103h5L8 0Z" fill="#12684b"/><path d="M-56-112C-57-184-23-245 4-245c31 0 60 87 56 142S-58-45-56-112Z"/><path d="M0-12v-185m-29 58 29 32 28-36M0-157l17-19" fill="none" stroke="#105138" opacity=".48" stroke-width="4"/></g>
  <g id="bloom"><path d="M0 0v42" stroke="#9ee475" stroke-width="3"/><path d="M0 32Q-22 28-21 12Q-2 14 0 32Q4 14 19 15Q17 31 0 32" fill="#8ae272"/>${bloom}<circle r="5" fill="#ffbe18"/></g>
  </defs>
@@ -191,9 +187,9 @@ function diagram(id){
 function toolPanel(p){
  return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>선택한 도구와 활용 방식</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
 }
-function signPair(p){
- const scene=forest(true).replace('0 0 800 480','369 22 313 436').replaceAll('wood','backWood').replaceAll('bloom','backBloom');
- return '<section class="sign-pair" aria-label="한 기둥에 설치한 두 면"><figure>'+previewButton(p,3,shot(p,3,p.photos[3]))+'<figcaption>서울숲에 설치한 고래 안내판<small>현장 사진</small></figcaption></figure><figure>'+scene+'<figcaption>반대쪽의 노란 화살표<small>시설물 재구성</small></figcaption></figure></section>';
+function guidepost(p){
+ const [quote,description]=p.story[1][1].split('” ');
+ return '<section class="guidepost" aria-label="서울숲 현장 기록"><figure>'+previewButton(p,3,shot(p,3,p.photos[3]))+'<figcaption>'+p.photos[3]+'</figcaption></figure><div><blockquote>'+quote+'”</blockquote><p>'+description+'</p></div></section>';
 }
 function narrative(p){
  const order={busan:[2,4,1,3],sub:[5,3,1,2,4]}[p.key]||p.story.map((_,n)=>n+1);
@@ -201,8 +197,8 @@ function narrative(p){
  const index='<aside class="story-nav"><h3>프로젝트 기록</h3>'+order.map((j,n)=>link(p.key+'-'+j,n+1,p.story[j-1][0])).join('')+link(p.key+'-tools',order.length+1,'도구와 선택 이유')+'</aside>';
  const rows=order.map((j,n)=>{
    const id=p.key+'-'+j;
-   const content=id==='park-4'?'':'<p>'+p.story[j-1][1]+'</p>';
-   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+diagram(id)+content+(id==='park-2'?signPair(p):'')+example(p,j-1)+'</section>';
+   const content=id==='park-2'?guidepost(p):id==='park-4'?'':'<p>'+p.story[j-1][1]+'</p>';
+   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+diagram(id)+content+example(p,j-1)+'</section>';
  }).join('');
  return {index,rows};
 }
@@ -227,7 +223,7 @@ const captions=[
  '월평균 250건 이상을 검수하며 반복 오류를 11가지로 나눠 확인 순서를 문서로 남겼습니다.',
  '7인 팀의 PM으로 새 팀원의 역할을 조율하고, 팀원들과 직접 길을 걸으며 음성 안내와 이동 경로를 확인했습니다.',
  '햄스터 탐정과 함께 놓친 구독 혜택을 찾습니다. 할인 전후 요금을 비교하고 조건을 확인한 뒤 바로 신청할 수 있게 설계했습니다.',
- '안내 기둥 양면에 고래와 노란 화살표를 담았습니다. 산책길의 AR 포토존에서 발밑의 꽃을 아끼는 방법을 전했습니다.',
+ '고래 안내판 위에 노란 화살표를 달아 발밑의 꽃을 가리켰습니다. AR 포토존에서는 사진을 찍는 동안 공원 예절을 자연스럽게 접하도록 했습니다.',
  '취재가 어려워진 시기에 같은 날 참여할 수 있는 단원 2~3명이 함께 쓰는 공동 기사를 제안했습니다.',
  '앱의 실행 여부와 요청을 받을 수 있는 상태를 구분했습니다. 장애와 복구를 감지하고 점검 결과와 운영 조치를 기록합니다.',
  '3D 전시장을 걷다가 그림 한 점을 선택하면 그 작가의 미술관이 열립니다. 관람객에게는 취향을 찾는 공간이자 예술인에게는 3D 포트폴리오입니다.'
