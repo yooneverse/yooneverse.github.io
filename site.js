@@ -691,6 +691,8 @@ function renderScroll(){
   if(move)ink=clamp((h-lead.getBoundingClientRect().top)/(h*.42));
  }
  bar.classList.toggle('stuck',y>15);
+ const workBounds=reading?null:tiles.closest('#work').getBoundingClientRect();
+ bar.classList.toggle('over-work',!!workBounds&&workBounds.top<=top+1&&workBounds.bottom>top+1);
  bar.style.setProperty('--read',clamp(y/Math.max(1,extent)).toFixed(4));
  sectionLinks.forEach((a,i)=>{
   if(i===section){if(!a.hasAttribute('aria-current'))a.setAttribute('aria-current','location')}
