@@ -430,7 +430,7 @@ html,body,main,main>section,#intro,#reader,#reader[hidden],.case[hidden],.case{d
 #intro:before{content:"김지윤   /   교육 운영 · 서비스 기획";display:block;color:#0e503e;font-size:30px;font-weight:750;margin:20px 0}
 #intro .stage{display:block;padding:0}
 #intro .stage .copy{display:none}
-#intro:after{display:block!important;position:static;content:"멀티캠퍼스에서 SSAFY 교육을 운영하며 전국 다섯 캠퍼스의 필드트립을 조율했습니다. 카카오 지도 서비스에서는 오류를 11가지로 나눠 검수 가이드를 만들었고 신규 담당자의 인수인계 기간이 1주에서 3일로 줄었습니다.";font-size:16px;line-height:1.9;background:none;color:#192b25;margin-bottom:40px;width:auto;height:auto}
+#intro:after{display:block!important;position:static;content:"한 사람씩 이야기를 듣고, 각자가 잘할 수 있는 역할을 함께 찾습니다. 회의에 참석하지 못한 동료에게는 기록을 남기고, 처음 업무를 맡는 사람에게는 판단 기준을 나눕니다. 누구나 다음 일을 스스로 이어 갈 수 있도록 돕는 인사 운영에 관심이 있습니다.";font-size:16px;line-height:1.9;background:none;color:#192b25;margin-bottom:40px;width:auto;height:auto}
 #work{display:none!important}
 #reader{break-before:page}
 .case,.case[hidden]{padding:12px 0 24px;border-top:2px solid #133d33}
@@ -1278,7 +1278,6 @@ body:has(#reader[data-key=press]:not([hidden])) :is(header,footer),#reader[data-
 }
 @media print {
  #intro:before{content:"김지윤   /   교육 운영 · 팀 운영"}
- #intro:after{content:"SSAFY 교육 운영을 맡아 다섯 캠퍼스의 필드트립과 시상품 구매를 조율했습니다. 카카오 지도 서비스에서는 검수 가이드를 만들어 인수인계 기간을 1주에서 3일로 줄였습니다. 팀에 새로 합류한 동료가 역할을 찾고 업무를 이어 갈 수 있도록 돕는 인사 운영에 관심이 있습니다."}
  #career.split,#skills.split{margin:0;padding:12px 0!important}
  #career.split article+article,#skills.split article+article{margin-top:10px;padding-top:10px}
  #career .duties dt,#career .duties dd{line-height:1.4}
@@ -1323,4 +1322,12 @@ body:has(#reader[data-key=press]:not([hidden])) :is(header,footer),#reader[data-
 .plate.handover>span{font-size:clamp(11px,2.4cqw,16px);color:white;background:#111d;padding:1cqw 1.6cqw;border-radius:.8cqw}
 .plate.handover .index-card small{font-size:clamp(10px,2.4cqw,15px)}
 .plate.handover .index-card{transform:translateX(calc(var(--drift,0)*-2cqw))}
+}
+
+@media screen{
+ #intro[data-scene="0"] #pitch p{font-weight:510;font-size:clamp(16px,1.53vw,24px);line-height:1.65;letter-spacing:-.04em;text-wrap:balance;color:#f7fff7}
+ #intro[data-scene="0"] #pitch p br{display:block}
+ @media(max-width:1050px){#intro[data-scene="0"] #pitch p{font-size:clamp(14px,1.69vw,18px)}}
+ @media(max-width:800px){#intro[data-scene="0"] #pitch p{font-size:clamp(14px,4.08vw,18px)}}
+ @media(max-height:540px){#intro[data-scene="0"] #pitch p{font-size:14px}}
 }
