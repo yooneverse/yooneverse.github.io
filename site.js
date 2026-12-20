@@ -22,7 +22,7 @@ let active,photoIndex;
 const files={sub:['sub2.webp','sub5.webp','detective.png'],art:['art1.png'],park:['park1.png','park2.png','park3.png','park4.png'],busan:['busan1.webp','busan2.webp']};
 const source=(p,i)=>'assets/'+files[p.key][i];
 function example(p,j){
- return p.message && j===2?'<aside class="whale-note"><small>고래 AR 필터 · 공원 에티켓 문구 예시</small><blockquote>“'+p.message+'”</blockquote></aside>':'';
+ return p.message && j===2?'<aside class="whale-note"><small>고래 AR 필터 · 메시지 예시</small><blockquote>“'+p.message+'”</blockquote></aside>':'';
 }
 function story(p) {
   return p.story.map(([label,text],j) => '<section class="paragraph"><h4>'+label+'</h4>'+(p.key==='park'&&j===3?diagram('park-4'):'<p>'+text+'</p>')+example(p,j)+'</section>').join('');
@@ -189,11 +189,11 @@ function diagram(id){
  return '<ol class="diagram'+(outcome?' outcomes':'')+'">'+steps.map(([pic,a,b])=>'<li>'+pict(pic)+'<b>'+a+'</b><small>'+b+'</small></li>').join('')+'</ol>';
 }
 function toolPanel(p){
- return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>도구와 방식을 고른 이유</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
+ return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>선택한 도구와 활용 방식</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
 }
 function signPair(p){
  const scene=forest(true).replace('0 0 800 480','369 22 313 436').replaceAll('wood','backWood').replaceAll('bloom','backBloom');
- return '<section class="sign-pair" aria-label="한 기둥에 설치한 두 면"><figure>'+previewButton(p,3,shot(p,3,p.photos[3]))+'<figcaption>고래 안내판 · 현장 사진<small>QR 연결 서비스 운영 종료</small></figcaption></figure><figure>'+scene+'<figcaption>노란 화살표 · 반대쪽 면<small>포트폴리오용 재구성</small></figcaption></figure></section>';
+ return '<section class="sign-pair" aria-label="한 기둥에 설치한 두 면"><figure>'+previewButton(p,3,shot(p,3,p.photos[3]))+'<figcaption>서울숲에 설치한 고래 안내판<small>현장 사진</small></figcaption></figure><figure>'+scene+'<figcaption>반대쪽의 노란 화살표<small>시설물 재구성</small></figcaption></figure></section>';
 }
 function narrative(p){
  const order={busan:[2,4,1,3],sub:[5,3,1,2,4]}[p.key]||p.story.map((_,n)=>n+1);
@@ -213,7 +213,7 @@ const checks=[
  ['복구','연결됨','가능','복구 알림','연결이 돌아와 요청을 다시 받을 수 있습니다. 장애 발생과 별개로 복구 시점을 알립니다.']
 ];
 function simulation(){
- return '<section class="sim" id="ops-demo" tabindex="-1"><h4>데이터베이스 연결이 끊긴다면?</h4><small>상태 변화 예시 · 단계를 선택해 확인하세요</small><div role="group" aria-label="점검 단계">'+checks.map(([s],i)=>'<button type="button" aria-pressed="'+(i===1)+'">'+num(i+1)+' '+s+'</button>').join('')+'</div><div class="sim-live" aria-live="polite" aria-atomic="true"></div></section>';
+ return '<section class="sim" id="ops-demo" tabindex="-1"><h4>데이터베이스 연결이 끊긴다면?</h4><small>점검 시점별 상태와 알림 예시</small><div role="group" aria-label="점검 단계">'+checks.map(([s],i)=>'<button type="button" aria-pressed="'+(i===1)+'">'+num(i+1)+' '+s+'</button>').join('')+'</div><div class="sim-live" aria-live="polite" aria-atomic="true"></div></section>';
 }
 function setCheck(i){
  const [,db,ready,event,reason]=checks[i];
@@ -223,11 +223,11 @@ function setCheck(i){
 const order=[0,2,5,1,4,3,6,7];
 const names=['SSAFY 필드트립','카카오 지도','부산이음길','애낌','서울숲 길찾기','울림 17기','Ops-Monitor','ARNNECT'];
 const captions=[
- '다섯 캠퍼스의 일정을 모아 출발 전 안내부터 현장 참여 확인, 활동비 정산까지 조율했습니다.',
+ '다섯 캠퍼스의 담당자들과 안내 시점을 맞추고 교육생의 현장 참여부터 활동비 정산까지 확인했습니다.',
  '월평균 250건 이상을 검수하며 반복 오류를 11가지로 나눠 확인 순서를 문서로 남겼습니다.',
  '7인 팀의 PM으로 새 팀원의 역할을 조율하고, 팀원들과 직접 길을 걸으며 음성 안내와 이동 경로를 확인했습니다.',
- '매달 빠져나가는 구독료 속에 숨은 돈을 찾아 나선 햄스터 탐정. 발표에서는 탐정 사무소 이야기로, 앱에서는 움직이는 캐릭터로 구독 관리를 풀어냈습니다.',
- '한쪽에는 고래가 말을 거는 QR 안내판을, 다른 쪽에는 꽃을 가리키는 노란 화살표를 달았습니다. 서울숲을 걷는 동안 자연스럽게 공원 예절을 만나는 길찾기 서비스입니다.',
+ '햄스터 탐정과 함께 놓친 구독 혜택을 찾습니다. 할인 전후 요금을 비교하고 조건을 확인한 뒤 바로 신청할 수 있게 설계했습니다.',
+ '안내 기둥 양면에 고래와 노란 화살표를 담았습니다. 산책길의 AR 포토존에서 발밑의 꽃을 아끼는 방법을 전했습니다.',
  '취재가 어려워진 시기에 같은 날 참여할 수 있는 단원 2~3명이 함께 쓰는 공동 기사를 제안했습니다.',
  '앱의 실행 여부와 요청을 받을 수 있는 상태를 구분했습니다. 장애와 복구를 감지하고 점검 결과와 운영 조치를 기록합니다.',
  '3D 전시장을 걷다가 그림 한 점을 선택하면 그 작가의 미술관이 열립니다. 관람객에게는 취향을 찾는 공간이자 예술인에게는 3D 포트폴리오입니다.'
@@ -466,8 +466,8 @@ const intro=$('#intro'),stage=$('.stage-art'),pitch=$('#pitch'),jump=$('#explore
 const slides=[
  ['김지윤　/　교육 운영 · 서비스 기획','<em>Flow</em><span>maker<i>.</i></span>','한 사람씩 이야기를 듣고,<br>각자가 잘할 수 있는 역할을 함께 찾습니다.','프로젝트 보기','work'],
  ['SSAFY　/　교육 운영','다섯 곳의 일정,<br><em>하나의 기준.</em>','캠퍼스마다 다른 방문 일정을 모아<br>출발 전 안내부터 현장 인증, 정산까지 조율했습니다.','필드트립 보기','trip'],
- ['애낌　/　기획 · 프론트엔드','구독료는 어디로<br><em>사라졌을까?</em>','기존 요금과 혜택을 적용한 요금을 나란히 놓고<br>조건을 확인한 자리에서 바로 신청할 수 있게 했습니다.','애낌 보기','sub'],
- ['서울숲　/　프로젝트 리더','발밑의 꽃을<br><em>보셨나요?</em>','같은 기둥의 한쪽에는 하늘을 나는 고래를,<br>다른 쪽에는 꽃을 가리키는 화살표를 담았습니다.','서울숲 보기','park']
+ ['애낌　/　기획 · 프론트엔드','매달 내는 구독료,<br><em>얼마나 아낄까?</em>','기존 요금과 혜택을 적용한 요금을 나란히 놓고<br>조건을 확인한 자리에서 바로 신청할 수 있게 했습니다.','애낌 보기','sub'],
+ ['서울숲　/　프로젝트 리더','서울숲에서<br><em>고래를 만나다.</em>','고래를 따라 도착한 포토존에서<br>발밑의 작은 꽃을 지키는 이야기를 전했습니다.','서울숲 보기','park']
 ];
 let scene=0,elapsed=0;
 const sceneButtons=[...document.querySelectorAll('.tracks-nav button')];
@@ -514,7 +514,7 @@ function size(){
 }
 function draw(w,h){
  ctx.clearRect(0,0,w,h);
- ctx.fillStyle='#f3ffcb';
+ ctx.fillStyle='#ffe7ba';
  for(const [a,b,r,phase] of points){
   const u=a*w+Math.sin(phase+t*.24)*15+x*r*12,v=((b+1-t*r*.008)%1+1)%1*h;
   ctx.globalAlpha=.35+.31*Math.sin(phase+t*.75);
