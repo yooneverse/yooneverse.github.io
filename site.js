@@ -514,7 +514,7 @@ function size(){
 }
 function draw(w,h){
  ctx.clearRect(0,0,w,h);
- ctx.fillStyle='#ffe7ba';
+ ctx.fillStyle='#f3ffcb';
  for(const [a,b,r,phase] of points){
   const u=a*w+Math.sin(phase+t*.24)*15+x*r*12,v=((b+1-t*r*.008)%1+1)%1*h;
   ctx.globalAlpha=.35+.31*Math.sin(phase+t*.75);
