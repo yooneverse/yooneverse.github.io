@@ -286,14 +286,14 @@ function diagram(id){
  return '<ol class="diagram'+(outcome?' outcomes':'')+'">'+steps.map(([pic,a,b])=>'<li>'+pict(pic)+'<b>'+a+'</b><small>'+b+'</small></li>').join('')+'</ol>';
 }
 function toolPanel(p){
- return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>도구를 고른 이유와 적용 범위</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
+ return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>도구를 고른 이유와 적용 범위</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title.replaceAll(' · ', ', ')+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
 }
 function guidepost(p){
  const [quote,description]=p.story[1][1].split('” ');
  return '<section class="guidepost" aria-label="서울숲 현장 기록"><figure>'+previewButton(p,3,shot(p,3,p.photos[3]))+'<figcaption>'+p.photos[3]+'</figcaption></figure><div><blockquote>'+quote+'”</blockquote><p>'+description+'</p></div></section>';
 }
 function detailsList([title,...rows]){
- return '<figure class="criteria"><figcaption>'+title+'</figcaption><dl>'+rows.map(([label,detail])=>'<dt>'+label+'</dt><dd>'+detail+'</dd>').join('')+'</dl></figure>';
+ return '<figure class="criteria"><figcaption>'+title+'</figcaption><dl>'+rows.map(([label,detail])=>'<dt>'+label.replace(' · ','<br class="criterion-break"><i class="criterion-sep"> · </i>')+'</dt><dd>'+detail+'</dd>').join('')+'</dl></figure>';
 }
 function channelRecord(rows){
  return '<figure class="team-log"><figcaption>'+pict('talk')+'<b>애낌 팀 채널</b><small>운영 방식 재구성</small></figcaption><ol>'+
@@ -319,14 +319,14 @@ function narrative(p){
  const index='<aside class="story-nav"><h3>프로젝트 기록</h3>'+order.map((j,n)=>link(p.key+'-'+j,n+1,p.story[j-1][0])).join('')+link(p.key+'-tools',order.length+1,'도구와 선택 이유')+'</aside>';
  const rows=order.map((j,n)=>{
    const id=p.key+'-'+j;
-   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+diagram(id)+caseContent(p,j,id)+'</section>';
+   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+(id==='park-4'?caseContent(p,j,id)+diagram(id):diagram(id)+caseContent(p,j,id))+'</section>';
  }).join('');
  return {index,rows};
 }
 
 const checks=[
  ['정상','연결됨','가능','변화 없음','앱과 데이터베이스가 모두 정상입니다. 이 시점의 상태를 다음 점검과 비교합니다.'],
- ['연결 중단','연결 끊김','불가','장애 발생 알림','앱이 실행 중이어도 데이터베이스에 연결되지 않아 요청을 처리할 수 없습니다. 처음 바뀐 시점에 장애를 알립니다.'],
+ ['연결 중단','연결 끊김','불가','장애 발생 알림','앱은 실행 중이지만 데이터베이스 연결이 끊겨 요청을 처리할 수 없습니다. 이때 장애 알림을 보냅니다.'],
  ['장애 지속','연결 끊김','불가','추가 알림 없음','직전 점검과 같은 상태입니다. 이번 점검도 기록하되 같은 장애에 대한 알림을 반복하지 않습니다.'],
  ['복구','연결됨','가능','복구 알림','연결이 돌아와 요청을 다시 받을 수 있습니다. 장애 발생과 별개로 복구 시점을 알립니다.']
 ];
@@ -355,7 +355,7 @@ const contributions=[
  ['장소 데이터 운영 지원','신규 담당자 인수인계 1주 → 3일'],
  ['팀장 · PM · 안드로이드 개발','일정 내 완료 · 13일간 팀 테스트 200회 이상'],
  ['서비스 기획 · 프론트엔드 개발','SSAFY Best Member · 팀 우수상(캠퍼스 3위)'],
- ['제안자 · 프로젝트 리더','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
+ ['제안자 · 프로젝트 리더','엠보팅 1위, 시민참여예산 6억 5천만 원 반영'],
  ['기자단 기장 · 공동 취재','23명 일정 조율 · 차기 기수 선발 면접관'],
  ['개인 개발 · 운영 자동화','테스트 함수 48개 · 자동 빌드 검증'],
  ['UX/UI 설계 · 팀 발표','초상권과 저작권을 고려한 이용정책']
@@ -410,7 +410,7 @@ function processLine(key){
  return '<ol class="process-line">'+series[key].map(([pic,title,desc])=>'<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[pic]+'"/></svg><b>'+title+'</b><span>'+desc+'</span></li>').join('')+'</ol>';
 }// Project introductions, artwork and in-page navigation.
 const editions={
- trip:['SSAFY 필드트립','다섯 캠퍼스의 일정을 하나의 가이드로','교육 운영','전국 5개 캠퍼스','공통 가이드 작성 · 현장 운영 · 정산 확인'],
+ trip:['SSAFY 필드트립','다섯 캠퍼스가 함께 쓰는 현장 가이드','교육 운영','전국 5개 캠퍼스','공통 가이드 작성 · 현장 운영 · 정산 확인'],
  map:['카카오 지도','새 담당자를 위한 장소 검수 가이드','데이터 운영','1주 → 3일','신규 담당자 인수인계 기간 단축'],
  busan:['부산이음길','출발 전에 확인하는 길의 경사와 목적지','자율 프로젝트','SSAFY Best Member','자율 프로젝트 개인 수상 · 역할 재조정 후 일정 내 완료'],
  sub:['애낌','매달 사라지는 구독료의 행방을 찾아서','특화프로젝트','SSAFY Best Member','특화프로젝트 개인 수상 · 팀 우수상(캠퍼스 3위)'],
@@ -449,7 +449,7 @@ function detailView(p,i){
  const period=p.when.includes('프로젝트')?p.when:p.key==='trip'?'2026.09 – 재직 중':p.when;
  const poster='<div class="poster"><div class="wrap poster-inner"><div class="poster-text"><div class="pretitle">'+kind+'<i></i>'+p.name.split(' · ')[0]+'</div><h2 tabindex="-1">'+name+'</h2><h3>'+tagline+'</h3><p>'+lead+'</p></div>'+
  '<div class="visual" '+(p.key==='busan'?'data-view="0"':['sub','art','park'].includes(p.key)?'':'aria-hidden="true"')+'>'+illustration(p)+'</div></div></div>';
- const facts='<dl class="facts"><div><dt>'+(p.when.includes('프로젝트')?'구성':'기간')+'</dt><dd>'+period.replace(' / ','<br>')+'</dd></div><div><dt>맡은 일</dt><dd>'+p.role+'</dd></div><div><dt>결과</dt><dd><strong>'+outcome+'</strong><span>'+caption+'</span></dd></div></dl>';
+ const facts='<dl class="facts"><div><dt>'+(p.when.includes('프로젝트')?'구성':'기간')+'</dt><dd>'+period.replace(' / ','<br>')+'</dd></div><div><dt>맡은 일</dt><dd>'+p.role.replace(' · ','<br class="fact-break"><i class="fact-sep"> · </i>')+'</dd></div><div><dt>결과</dt><dd><strong>'+outcome+'</strong><span>'+caption.replace(' · ','<br class="fact-break"><i class="fact-sep"> · </i>')+'</span></dd></div></dl>';
  const {index,rows}=narrative(p);
  const choices=toolPanel(p);
  const media=p.key==='sub'?'':p.key==='art'?galleryRoom():p.key==='ops'?simulation():p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos&&p.key!=='art'?photos(p):processLine(p.key);
@@ -513,7 +513,8 @@ function route(hash,restore){
   for (const step of [-1,1]){
    const a=$(step===1?'#nextCase':'#prevCase'),j=list[(n+step+list.length)%list.length];
    a.href='#'+projects[j].key;
-   const title='<span><small>'+(step===1?'다음 프로젝트':'이전 프로젝트')+'</small>'+names[j]+'</span>';
+   a.dataset.project=projects[j].key;
+   const title='<span><small>'+(step===1?'다음 프로젝트':'이전 프로젝트')+'</small>'+names[j]+'<em>'+editions[projects[j].key][1]+'</em></span>';
    a.innerHTML=step===1?title+icon('arrow'):icon('arrow','left')+title;
   }
   document.title=names[selected]+' — 김지윤';
