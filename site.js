@@ -131,7 +131,7 @@ function example(p,j,print=false){
  return p.message && j===2?'<aside class="whale-note"><small>고래 AR 필터 · 메시지 예시</small><blockquote>“'+p.message+'”</blockquote>'+(!print && p.key==='park'?whaleSketch():'')+'</aside>':'';
 }
 function story(p) {
-  return p.story.map(([label,text],j) => '<section class="paragraph"><h4>'+label+'</h4>'+(p.key==='park'&&j===3?diagram('park-4'):'<p>'+text+'</p>')+example(p,j,true)+'</section>').join('');
+  return (p.order||p.story.map((_,n)=>n+1)).map(n=>n-1).map(j=>[...p.story[j],j]).map(([label,text,j]) => '<section class="paragraph"><h4>'+label+'</h4>'+(p.key==='park'&&j===3?diagram('park-4'):'<p>'+text+'</p>')+example(p,j,true)+'</section>').join('');
 }
 function screenShot(p,i,alt=''){
  const img='<img src="'+source(p,i)+'" alt="'+alt+'">';
@@ -272,16 +272,11 @@ function forest(){
 }
 $('.handover .guide').insertAdjacentHTML('afterbegin',places('placesStory'));
 const diagrams={
- 'trip-1':[['calendar','캠퍼스별','방문지 · 일정'],['people','운영 담당자','기준 · 안내 시점'],['guide','교육생','참여 기록 · 증빙']],
- 'map-3':[['lookup','실제 사례','판단 근거 파악'],['guide','검수 가이드','11개 유형별 확인'],['tasks','인수인계','1주 → 3일']],
- 'busan-2':[['tasks','진행 파악','Jira · 스크럼 · 회고'],['people','파트 리더 회의','인력이 필요한 업무'],['talk','일대일 면담','기여할 수 있는 역할']],
  'busan-4':[['display','프론트엔드','화면 개발 담당'],['route','시연 준비','장소 섭외 참여'],['people','시연','서비스 시연 담당']],
  'sub-3':[['talk','멘토 피드백','우려 사항 확인'],['display','시안 비교','기존 안과 대안 검토'],['people','팀 의견 조율','멘토 재검토 후 구현']],
- 'sub-5':[['tasks','업무 배분','5인 팀 담당 업무'],['calendar','일정 공유','우선순위와 마감일'],['send','공지 자동화','팀 채널로 전달']],
  'park-1':[['people','12명','프로젝트 팀'],['talk','7명','현장 조사 참여'],['lookup','220명','서울숲 방문객 인터뷰']],
  'park-4':[['vote','1위','서울시 엠보팅'],['budget','6억 5천만 원','시민참여예산 반영'],['award','창의상','서울특별시장상']],
  'press-3':[['guide','회의록 정리','논의 내용과 관련 서류'],['send','자료 전달','Word 문서 · PDF'],['display','추가 화상 회의','필요할 때 함께 확인']],
- 'press-2':[['calendar','23명 전체','취재일 · 제출 현황 공유'],['talk','일대일','변경 가능 일정 확인'],['people','2~3명씩','공동 취재 · 집필']],
  'art-3':[['museum','전시 작품','저작권 검토'],['people','이미지 속 인물','초상권 검토'],['guide','이용정책','검토 사항 반영']]
 };
 function diagram(id){
@@ -291,23 +286,44 @@ function diagram(id){
  return '<ol class="diagram'+(outcome?' outcomes':'')+'">'+steps.map(([pic,a,b])=>'<li>'+pict(pic)+'<b>'+a+'</b><small>'+b+'</small></li>').join('')+'</ol>';
 }
 function toolPanel(p){
- return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>선택한 도구와 활용 방식</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
+ return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>도구를 고른 이유와 적용 범위</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
 }
 function guidepost(p){
  const [quote,description]=p.story[1][1].split('” ');
  return '<section class="guidepost" aria-label="서울숲 현장 기록"><figure>'+previewButton(p,3,shot(p,3,p.photos[3]))+'<figcaption>'+p.photos[3]+'</figcaption></figure><div><blockquote>'+quote+'”</blockquote><p>'+description+'</p></div></section>';
 }
+function detailsList([title,...rows]){
+ return '<figure class="criteria"><figcaption>'+title+'</figcaption><dl>'+rows.map(([label,detail])=>'<dt>'+label+'</dt><dd>'+detail+'</dd>').join('')+'</dl></figure>';
+}
+function channelRecord(rows){
+ return '<figure class="team-log"><figcaption>'+pict('talk')+'<b>애낌 팀 채널</b><small>운영 방식 재구성</small></figcaption><ol>'+
+  rows.map(([pic,title,who,detail])=>'<li>'+pict(pic)+'<div><h5>'+title+'</h5><em>'+who+'</em><p>'+detail+'</p></div></li>').join('')+
+  '</ol><div class="transfer">Notion 회고 작성 '+icon('arrow')+' Mattermost 팀 채널에 자동 공유</div></figure>';
+}
+function timedComparison(){
+ return '<figure class="timing"><figcaption>첫 추천까지 걸린 시간 <small>팀 측정 결과</small></figcaption><dl><dt>외부 서버</dt><dd><i></i><b>약 60초</b></dd><dt>기기 내 분석</dt><dd><i></i><b>약 24초</b></dd></dl><small>분석 모델과 처리 시간은 팀 성과입니다. 기획과 프론트엔드에서는 분석 결과를 어떤 순서로 보여 줄지 정하고 화면에 구현했습니다.</small></figure>';
+}
+function caseContent(p,j,id){
+ if(id==='park-2')return guidepost(p);
+ const item=p.sections[j];
+ const body=item.body.map(t=>'<p>'+t+'</p>').join('');
+ const table=item.rows?detailsList(item.rows):item.channel?channelRecord(item.channel):'';
+ const next=item.next?'<a class="related-record" href="#'+item.next[0]+'"><div><small>'+item.next[1]+'</small><b>'+item.next[2]+'</b></div>'+icon('arrow')+'</a>':'';
+ const note=item.aside?'<aside class="takeaway"><b>'+item.aside[0]+'</b><p>'+item.aside[1]+'</p></aside>':'';
+ const media=id==='sub-2'?photos(p):'';
+ return body+media+table+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+next;
+}
 function narrative(p){
- const order={busan:[2,4,1,3],sub:[5,3,1,2,4]}[p.key]||p.story.map((_,n)=>n+1);
+ const order=p.order||p.story.map((_,n)=>n+1);
  const link=(id,n,label)=>'<a href="#'+id+'"><span>'+num(n)+'</span>'+label+'</a>';
  const index='<aside class="story-nav"><h3>프로젝트 기록</h3>'+order.map((j,n)=>link(p.key+'-'+j,n+1,p.story[j-1][0])).join('')+link(p.key+'-tools',order.length+1,'도구와 선택 이유')+'</aside>';
  const rows=order.map((j,n)=>{
    const id=p.key+'-'+j;
-   const content=id==='park-2'?guidepost(p):id==='park-4'?'':'<p>'+p.story[j-1][1]+'</p>';
-   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+diagram(id)+content+example(p,j-1)+'</section>';
+   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+diagram(id)+caseContent(p,j,id)+'</section>';
  }).join('');
  return {index,rows};
 }
+
 const checks=[
  ['정상','연결됨','가능','변화 없음','앱과 데이터베이스가 모두 정상입니다. 이 시점의 상태를 다음 점검과 비교합니다.'],
  ['연결 중단','연결 끊김','불가','장애 발생 알림','앱이 실행 중이어도 데이터베이스에 연결되지 않아 요청을 처리할 수 없습니다. 처음 바뀐 시점에 장애를 알립니다.'],
@@ -325,19 +341,19 @@ function setCheck(i){
 const order=[0,2,5,1,4,3,6,7];
 const names=['SSAFY 필드트립','카카오 지도','부산이음길','애낌','서울숲 길찾기','울림 17기','Ops-Monitor','ARNNECT'];
 const captions=[
- '다섯 캠퍼스의 담당자들과 안내 시점을 맞추고 교육생의 현장 참여부터 활동비 정산까지 확인했습니다.',
+ '정산에 필요한 영수증과 참여 기록을 먼저 정리했습니다. 교육생이 현장을 떠나기 전에 챙길 수 있도록 캠퍼스별 안내 시점을 맞췄습니다.',
  '월평균 250건 이상을 검수하며 반복 오류를 11가지로 나눠 확인 순서를 문서로 남겼습니다.',
- '7인 팀의 PM으로 새 팀원의 역할을 조율하고, 팀원들과 직접 길을 걸으며 음성 안내와 이동 경로를 확인했습니다.',
- '햄스터 탐정과 함께 놓친 구독 혜택을 찾습니다. 할인 전후 요금을 비교하고 조건을 확인한 뒤 바로 신청할 수 있게 설계했습니다.',
+ '마감 3주 전 팀이 6명에서 7명으로 늘었습니다. 작업 순서와 역할을 다시 정하고, 팀원들과 직접 걸으며 음성 안내와 경로를 검증했습니다.',
+ '요금 비교부터 신청까지 한 흐름으로 연결했습니다. 팀에서는 필요한 공지를 직접 고르고, 팀원과 함께 회고 공유를 자동화했습니다.',
  '고래 안내판 위에 노란 화살표를 달아 발밑의 꽃을 가리켰습니다. AR 포토존에서는 사진을 찍는 동안 공원 예절을 자연스럽게 접하도록 했습니다.',
  '취재가 어려워진 시기에 같은 날 참여할 수 있는 단원 2~3명이 함께 쓰는 공동 기사를 제안했습니다.',
- '앱의 실행 여부와 요청을 받을 수 있는 상태를 구분했습니다. 장애와 복구를 감지하고 점검 결과와 운영 조치를 기록합니다.',
+ '앱은 켜져 있어도 DB가 끊기면 요청을 처리할 수 없습니다. 두 상태를 나눠 점검하고, 같은 장애가 계속되면 알림을 반복하지 않도록 했습니다.',
  '3D 전시장을 걷다가 그림 한 점을 선택하면 그 작가의 미술관이 열립니다. 관람객에게는 취향을 찾는 공간이자 예술인에게는 3D 포트폴리오입니다.'
 ];
 const contributions=[
  ['교육 운영 · 필드트립 주 담당자','5개 캠퍼스 공통 가이드 배포'],
  ['장소 데이터 운영 지원','신규 담당자 인수인계 1주 → 3일'],
- ['팀장 · PM · 안드로이드 개발','SSAFY 자율 프로젝트 Best Member 선정'],
+ ['팀장 · PM · 안드로이드 개발','일정 내 완료 · 13일간 팀 테스트 200회 이상'],
  ['서비스 기획 · 프론트엔드 개발','SSAFY Best Member · 팀 우수상(캠퍼스 3위)'],
  ['제안자 · 프로젝트 리더','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
  ['기자단 기장 · 공동 취재','23명 일정 조율 · 차기 기수 선발 면접관'],
@@ -396,10 +412,10 @@ function processLine(key){
 const editions={
  trip:['SSAFY 필드트립','다섯 캠퍼스의 일정을 하나의 가이드로','교육 운영','전국 5개 캠퍼스','공통 가이드 작성 · 현장 운영 · 정산 확인'],
  map:['카카오 지도','새 담당자를 위한 장소 검수 가이드','데이터 운영','1주 → 3일','신규 담당자 인수인계 기간 단축'],
- busan:['부산이음길','출발 전에 확인하는 길의 경사와 목적지','자율 프로젝트','SSAFY Best Member','자율 프로젝트 개인 수상'],
+ busan:['부산이음길','출발 전에 확인하는 길의 경사와 목적지','자율 프로젝트','SSAFY Best Member','자율 프로젝트 개인 수상 · 역할 재조정 후 일정 내 완료'],
  sub:['애낌','매달 사라지는 구독료의 행방을 찾아서','특화프로젝트','SSAFY Best Member','특화프로젝트 개인 수상 · 팀 우수상(캠퍼스 3위)'],
  park:['서울숲 길찾기','하늘을 나는 고래, 발밑에서 자라는 꽃','공공 서비스 디자인','서울특별시장상 창의상','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
- press:['울림 17기','23명의 일정에서 함께 취재할 날을 찾다','기자단 운영','2~3인 공동 취재','연합 기사 작성 · 차기 기수 선발 면접관 참여'],
+ press:['울림 17기','23명의 일정에서 함께 취재할 날을 찾다','기자단 운영','공동 기사 마감 준수','2~3인 공동 취재 · 차기 기수 선발 면접관'],
  ops:['Ops-Monitor','장애가 시작된 순간부터 복구까지','운영 자동화','테스트 함수 48개','장애 감지 · 복구 · 리포트 저장 등 검증 항목 작성'],
  art:['ARNNECT','누가 그렸는지 몰라도 마음이 가는 그림','UX/UI 설계','작가별 3D 미술관','신진 예술인의 작품을 모은 포트폴리오']
 };
@@ -436,7 +452,7 @@ function detailView(p,i){
  const facts='<dl class="facts"><div><dt>'+(p.when.includes('프로젝트')?'구성':'기간')+'</dt><dd>'+period.replace(' / ','<br>')+'</dd></div><div><dt>맡은 일</dt><dd>'+p.role+'</dd></div><div><dt>결과</dt><dd><strong>'+outcome+'</strong><span>'+caption+'</span></dd></div></dl>';
  const {index,rows}=narrative(p);
  const choices=toolPanel(p);
- const media=p.key==='art'?galleryRoom():p.key==='ops'?simulation():p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos&&p.key!=='art'?photos(p):processLine(p.key);
+ const media=p.key==='sub'?'':p.key==='art'?galleryRoom():p.key==='ops'?simulation():p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos&&p.key!=='art'?photos(p):processLine(p.key);
  return '<div class="reading">'+poster+'<div class="wrap article-wrap">'+facts+'<div class="story-grid">'+index+'<div class="story-body">'+media+rows+choices+'</div></div></div></div>';
 }
 order.forEach((i,pos)=>{
@@ -459,7 +475,7 @@ document.querySelectorAll('.sim button').forEach((b,i)=>b.onclick=()=>setCheck(i
 setCheck(1);
 initDesk();
 $('#paper-index').innerHTML='<h2>프로젝트</h2><ol>'+projects.map((p,i)=>'<li><b>'+num(i+1)+'</b><a href="#'+p.key+'">'+names[i]+'</a><div>'+p.title+'</div></li>').join('')+'</ol>';
-$('#decisions').innerHTML='<h2>업무별 도구 선택과 활용</h2>'+projects.map((p,i)=>'<section><h3>'+names[i]+'</h3><h4>'+p.tools[0][1]+'</h4><p>'+p.tools[0][2]+' '+p.tools[0][3]+'</p></section>').join('');
+$('#decisions').innerHTML='<h2>업무별 도구 선택과 활용</h2>'+projects.map((p,i)=>'<section><h3>'+names[i]+'</h3><h4>'+p.tools[i===3?1:0][1]+'</h4><p>'+p.tools[i===3?1:0][2]+' '+p.tools[i===3?1:0][3]+'</p></section>').join('');
 function subset(){
  return order.filter(i=>!category||projects[i].category===filters[category].textContent);
 }
