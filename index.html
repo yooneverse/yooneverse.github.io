@@ -11,9 +11,9 @@
 <meta property="og:type" content="website">
 <meta property="og:description" content="다섯 캠퍼스의 필드트립 운영부터 구독 관리와 길찾기 서비스까지, 김지윤의 프로젝트 8개를 소개합니다.">
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="style.css">
-<script src="projects.js" defer></script>
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="style.css?v=5">
+<script src="projects.js?v=5" defer></script>
+<script src="site.js?v=5" defer></script>
 </head>
 <body id="top">
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -27,7 +27,7 @@
 
 <header><div class="wrap bar">
 <a class="logo" href="#intro" aria-label="김지윤 소개">Jiyoon Kim</a>
-<nav id="nav" aria-label="주요 메뉴"><a href="#work">프로젝트</a><a href="#approach">일하는 방식</a><a href="#career">경력</a><a href="#skills">이력과 수상</a></nav>
+<nav id="nav" aria-label="주요 메뉴"><a href="#approach">일하는 방식</a><a href="#work">프로젝트</a><a href="#career">경력</a><a href="#awards">이력과 수상</a></nav>
 <button id="save"><svg><use href="#print"/></svg> 인쇄 / PDF</button>
 <button id="menu" aria-controls="nav" aria-expanded="false" aria-label="메뉴 열기"><span></span><span></span></button>
 </div></header>
@@ -67,17 +67,81 @@
 </div>
 </section>
 
-<section id="work" class="wrap">
-<div class="section-head"><h2>프로젝트<sup id="count">08</sup></h2>
-<div class="filters" role="group" aria-label="프로젝트 분야">
-<button aria-pressed="true">전체</button><button aria-pressed="false">운영·개선</button><button aria-pressed="false">서비스·개발</button><button aria-pressed="false">소통·협업</button>
-</div></div>
-<div id="tiles"></div><p class="sr" role="status" id="total"></p>
-<noscript>프로젝트를 보려면 브라우저에서 자바스크립트를 허용해 주세요.</noscript>
-</section>
-<section id="approach">
+<section id="approach" aria-labelledby="how">
 <div class="wrap block">
-<h2>일하는 방식</h2>
+<div class="lead">
+<div>
+<h2 id="how">일하는 방식</h2>
+<p>다음에 뭘 해야 할지<br><em>한눈에</em> 보이도록.</p>
+</div>
+<div class="lead-copy">
+<p>교육을 운영하고 서비스를 만드는 김지윤입니다. <br>필드트립을 앞둔 교육생과 새로 일을 맡은 동료, 낯선 길을 걷는 사용자가 어디서 망설이는지 살핍니다. 그 지점에서 필요한 정보를 안내문과 업무 가이드, 앱 화면에 담습니다.</p>
+<a href="#work">프로젝트 8개 바로 보기 <svg><use href="#arrow"/></svg></a>
+</div>
+</div>
+<div class="feature" data-current="0">
+<div class="showcase">
+<div class="spread" aria-hidden="true">
+<div aria-hidden="true" class="plate documents">
+<div class="bundle">
+<div class="backfold"></div>
+<div class="schedule"><b>필드트립 운영 가이드</b><span>SSAFY</span><hr>방문지 &nbsp; / &nbsp; 일정 &nbsp; / &nbsp; 활동 기준</div>
+<div class="folder"><small>SSAFY　/　05 CAMPUSES</small><strong>Field <i>Trip</i></strong><span>포트폴리오용 재구성</span></div>
+<div class="receipt"><b>활동비 정산</b><span>결과보고서</span><span>영수증</span><div></div><i></i></div>
+<svg class="clip" viewBox="0 0 40 90"><use href="#wire" stroke="#2a3b38" x="1" y="2"/><use href="#wire" stroke="#dddcd0"/><use href="#wire" stroke="white" stroke-width="1" x="-1"/></svg>
+</div>
+</div>
+<div aria-hidden="true" class="plate handover">
+<div class="guide">
+<div class="binder"><small>장소 데이터 검수 가이드</small><b>11<i>가지</i></b><span>반복 오류 유형</span></div>
+<div class="index-card"><small>신규 담당자 인수인계 기간</small><b>1주 <svg><use href="#arrow"/></svg> <em>3일</em></b></div>
+</div>
+<span>포트폴리오용 재구성</span>
+</div>
+<div aria-hidden="true" class="plate access">
+<svg viewBox="0 0 600 500" class="path"><path d="M-12 380 Q65 366 127 255 T360 239 T545 142 Q562 72 627 52" stroke-dasharray="7 10" stroke-width="4"/></svg>
+<div class="device voice"><img src="assets/busan2.webp" alt=""></div>
+<div class="sound"><svg viewBox="0 0 36 36"><path d="M5 17v4m6-10v15m7-22v28m7-21v13m6-10v7"/></svg>음성 입력</div>
+<div class="testing"><small>13일간 팀 테스트</small><b>200<span>회 이상</span></b></div>
+</div>
+</div>
+<div class="chapter-nav" role="group" aria-label="일하는 방식 사례 선택">
+<button aria-pressed="true" aria-label="필드트립 사례">01</button>
+<button aria-pressed="false" aria-label="카카오 지도 사례">02</button>
+<button aria-pressed="false" aria-label="부산이음길 사례">03</button>
+</div>
+</div>
+<div class="chapters">
+<article id="planning">
+<div class="story-text">
+<small>01 &nbsp; / &nbsp; 교육 운영　·　SSAFY 필드트립</small>
+<h3>출발하기 전에 왜 <br>영수증 이야기를 할까요?</h3>
+<p>활동이 끝난 뒤에 영수증을 요청하면 이미 버렸을 수도 있습니다. 그래서 정산에 필요한 서류부터 거꾸로 짚어 봤습니다.</p>
+<p>다섯 캠퍼스의 일정을 모아 담당자들과 출발 전에 무엇을 알릴지 정했습니다. 현장에서는 포토스탬프로 참여 여부를 확인하고, 활동이 끝나면 결과보고서와 영수증을 대조했습니다.</p>
+<a href="#trip">필드트립 운영 과정 <svg><use href="#arrow"/></svg></a>
+</div>
+</article>
+<article id="standard">
+<div class="story-text">
+<small>02 &nbsp; / &nbsp; 업무 개선　·　카카오 지도</small>
+<h3>가게가 사라졌다면, <br>폐업일까요, 이전일까요?</h3>
+<p>기존 주소에 가게가 없다는 사실만으로는 판단하기 어렵습니다. 새 담당자가 같은 상황을 만났을 때 어떤 자료부터 확인해야 할지 정리했습니다.</p>
+<p>월평균 250건 이상을 검수하며 반복해서 본 오류를 11가지로 나눴습니다. 유형별로 확인할 자료와 처리 순서를 가이드에 담았고, 인수인계 기간은 1주에서 3일로 줄었습니다.</p>
+<a href="#map">검수 가이드 작성 과정 <svg><use href="#arrow"/></svg></a>
+</div>
+</article>
+<article id="fieldtest">
+<div class="story-text">
+<small>03 &nbsp; / &nbsp; 서비스 기획　·　부산이음길</small>
+<h3>앱이 안내한 길을 <br>직접 걸어 봤습니다.</h3>
+<p>저시력자가 목적지를 말하면 앱이 어느 장소로 알아들었는지 먼저 확인할 수 있게 했습니다. TalkBack으로 화면을 읽어 보며 안내 순서도 점검했습니다.</p>
+<p>길을 고른 뒤에는 팀원들과 음성 안내를 따라 걸었습니다. 7인 팀의 팀장으로 개발 일정을 조율했고, 팀원들과 13일 동안 A/B 테스트와 기능 테스트를 총 200회 이상 진행했습니다.</p>
+<a href="#busan">부산이음길 설계와 검증 <svg><use href="#arrow"/></svg></a>
+</div>
+</article>
+</div>
+</div>
+</div>
 <div class="methods">
 <article><span>01</span><h3>교육 운영과 일정 조율</h3>
 <p>필드트립이 끝난 뒤 영수증을 요청하면 이미 늦을 수 있습니다. 정산에 필요한 서류부터 짚어 보고, 캠퍼스별 담당자들과 출발 전 안내 내용을 정했습니다.</p>
@@ -89,14 +153,22 @@
 <p>저시력자에게는 앱이 목적지를 제대로 알아들었는지 확인하는 절차가 필요했습니다. 확인 화면을 설계하고 팀원들과 함께 음성 안내를 따라 실제 경로를 걸어 봤습니다.</p>
 <div class="method-links"><a href="#busan-3">부산이음길 현장 테스트</a><a href="#park-1">서울숲 방문객 조사</a></div></article>
 </div>
-</div>
+
+</section>
+<section id="work" class="wrap">
+<div class="section-head"><h2>프로젝트<sup id="count">08</sup></h2>
+<div class="filters" role="group" aria-label="프로젝트 분야">
+<button aria-pressed="true">전체</button><button aria-pressed="false">운영·개선</button><button aria-pressed="false">서비스·개발</button><button aria-pressed="false">소통·협업</button>
+</div></div>
+<div id="tiles"></div><p class="sr" role="status" id="total"></p>
+<noscript>프로젝트를 보려면 브라우저에서 자바스크립트를 허용해 주세요.</noscript>
 </section>
 <div id="reader" class="wrap" hidden>
 <div class="reader-nav"><a href="#work" class="return"><svg class="left"><use href="#arrow"/></svg>프로젝트 목록</a><span id="position"></span></div>
 <div id="cards"></div>
 <div class="pager"><a id="prevCase" href="#art"></a><a id="nextCase" href="#map"></a></div></div>
 <section id="career" class="wrap block split">
-<h2>경력</h2>
+<h2>경력<small>대학 행정부터 지도 데이터 검수,<br>SSAFY 교육 운영까지</small></h2>
 <div>
 <article><div class="row"><h3>멀티캠퍼스</h3><time>2026.09 – 재직 중</time></div>
 <h4>SSAFY 역삼 캠퍼스 교육운영 프로</h4>
@@ -123,8 +195,9 @@
 </ol>
 </div>
 </details>
+<section id="awards"><div class="wrap"><h2>수상</h2><div class="honors"><a href="#busan"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M13 36 8 56l10-5 6 7 6-7 10 5-5-20" fill="#d1ecc4"/><circle cx="24" cy="23" r="20" fill="#fffef7"/><circle cx="24" cy="23" r="16" stroke-dasharray="1 3"/><path d="m24 12 3.6 7.2 8 1.1-5.8 5.5 1.4 7.9-7.2-3.8-7.2 3.8 1.4-7.9-5.8-5.5 8-1.1Z" fill="#caff81"/></svg><b>SSAFY Best Member</b><span>부산이음길 · 팀장 및 PM</span></a><a href="#sub"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M13 36 8 56l10-5 6 7 6-7 10 5-5-20" fill="#d1ecc4"/><circle cx="24" cy="23" r="20" fill="#fffef7"/><circle cx="24" cy="23" r="16" stroke-dasharray="1 3"/><path d="m24 12 3.6 7.2 8 1.1-5.8 5.5 1.4 7.9-7.2-3.8-7.2 3.8 1.4-7.9-5.8-5.5 8-1.1Z" fill="#caff81"/></svg><b>SSAFY 특화프로젝트 우수상</b><span>애낌 · 팀 수상 · 캠퍼스 3위</span></a><a href="#park"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M13 36 8 56l10-5 6 7 6-7 10 5-5-20" fill="#d1ecc4"/><circle cx="24" cy="23" r="20" fill="#fffef7"/><circle cx="24" cy="23" r="16" stroke-dasharray="1 3"/><path d="m24 12 3.6 7.2 8 1.1-5.8 5.5 1.4 7.9-7.2-3.8-7.2 3.8 1.4-7.9-5.8-5.5 8-1.1Z" fill="#caff81"/></svg><b>서울특별시장상 창의상</b><span>서울숲 길찾기 · 프로젝트 리더</span></a></div></div></section>
 <section id="skills" class="wrap block split">
-<h2>이력과 수상</h2>
+<h2>이력<span class="print-extra">과 수상</span></h2>
 <div>
 <article><h3>업무별 도구 활용</h3>
 <dl class="uses">
@@ -142,14 +215,13 @@
 </dl></article>
 <article><h3>학력·교육·어학</h3>
 <dl><dt>서울시립대학교</dt><dd>도시행정학과</dd><dt>SSAFY</dt><dd>14기 부울경 캠퍼스 수료</dd><dt>어학</dt><dd>TOEIC 825 &nbsp;·&nbsp; OPIc AL</dd></dl></article>
-<article id="awards"><h3>수상 및 활동</h3>
+<article class="paper-awards"><h3>수상 및 활동</h3>
 <dl><dt><a href="#busan">부산이음길</a></dt><dd>SSAFY Best Member</dd><dt><a href="#sub">애낌</a></dt><dd>SSAFY 특화프로젝트 우수상 · 캠퍼스 3위</dd><dt><a href="#park">서울숲 길찾기</a></dt><dd>서울특별시장상 창의상</dd><dt><a href="#press">대학생 기자단</a></dt><dd>문화체육관광부 울림 17기 기장 · 차기 기수 선발 면접관</dd></dl></article>
 </div>
 </section>
 
 </main>
-<footer><div class="wrap"><div><b>Jiyoon Kim</b><p>© 2026 김지윤</p></div><a href="#intro">맨 위로 <svg class="up"><use href="#arrow"/></svg></a></div></footer>
-<dialog id="zoom" aria-labelledby="caption"><button class="round" aria-label="확대 닫기" autofocus><svg><use href="#close"/></svg></button><button class="round prev" aria-label="이전 사진"><svg class="left"><use href="#arrow"/></svg></button><figure><img alt=""><figcaption id="caption"></figcaption></figure><button class="round next" aria-label="다음 사진"><svg><use href="#arrow"/></svg></button></dialog>
+<footer><div class="wrap"><div><b class="closing"><em>Flow</em> maker.</b><p>© 2026 김지윤　/　교육 운영 · 서비스 기획</p></div><div class="foot-links"><button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4M8 10l-3 3a4.3 4.3 0 0 0 6 6l3-3M16 14l3-3a4.3 4.3 0 0 0-6-6l-3 3"/></svg><span aria-live="polite">링크 복사</span></button><a href="#intro">맨 위로 <svg class="up"><use href="#arrow"/></svg></a></div><input id="copy-url" hidden readonly aria-label="복사할 링크"></div></footer>
+<dialog id="zoom" aria-labelledby="caption"><button class="round" aria-label="확대 닫기" autofocus><svg><use href="#close"/></svg></button><button class="round prev" aria-label="이전 사진"><svg class="left"><use href="#arrow"/></svg></button><figure><span id="enlarged"><img alt=""></span><figcaption id="caption"></figcaption></figure><button class="round next" aria-label="다음 사진"><svg><use href="#arrow"/></svg></button></dialog>
 </body>
 </html>
-
