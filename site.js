@@ -21,11 +21,117 @@ const cards=$('#cards'), zoom=$('#zoom');
 let active,photoIndex;
 const files={sub:['sub2.webp','sub5.webp','detective.png'],art:['art1.png'],park:['park1.png','park2.png','park3.png','park4.png'],busan:['busan1.webp','busan2.webp']};
 const source=(p,i)=>'assets/'+files[p.key][i];
-function example(p,j){
- return p.message && j===2?'<aside class="whale-note"><small>고래 AR 필터 · 메시지 예시</small><blockquote>“'+p.message+'”</blockquote></aside>':'';
+// A small, self-contained exhibition. The studies are drawn here for this demonstration.
+const studies=[
+ ['수평선','해 질 무렵 푸른 바다에 비친 빛','남색 바다와 옅은 분홍빛 하늘','금빛 물결 위에 떠오른 달'],
+ ['겹','붉은 원과 겹쳐진 검은 곡선','주홍빛 아치와 곡선','둥근 해와 검은 반원'],
+ ['숲의 온도','안개 속 겹겹이 이어진 초록 산','산 사이를 흐르는 새벽 안개','볕이 닿은 숲의 능선']
+];
+function drawStudy(canvas,series,version){
+ const g=canvas.getContext('2d'), w=canvas.width,h=canvas.height;
+ let seed=237+series*25+version;
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ function rect(col,x,y,a,b){g.fillStyle=col;g.fillRect(x,y,a,b)}
+ function disc(col,x,y,r){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill()}
+ function gradient(y,colors){
+  const grad=g.createLinearGradient(0,y,0,h);
+  colors.forEach((c,i)=>grad.addColorStop(i/(colors.length-1),c));
+  rect(grad,0,y,w,h-y);
+ }
+ if(series===0){
+  const split=[232,314,185][version], sun=[225,129,195][version];
+  gradient(0,[['#739dc1','#fbccc0','#fff3c8'],['#e1b6af','#fadaa9','#ffe9b5'],['#284578','#8c95bc','#d8b691']][version]);
+  disc('#fff5d1',sun,split-62,version===2?26:15);
+  gradient(split,['#4e769a','#214776','#101e42']);
+  for(let i=0;i<8000;i++){
+   const pos=rand(),y=split+pos*(h-split),x=rand()*w;
+   const sheen=Math.abs(x-sun)<(rand()*rand())*(18+100*pos);
+   g.globalAlpha=.14+rand()*.72;
+   rect(sheen?(rand()>.5?'#ffca90':'#fff0c8'):['#90a9c4','#152848','#b1c6d2','#0c2c66','#304871'][i%5],x,y,2+rand()*(7+pos*20),.4+rand()*pos*3);
+  }
+  g.globalAlpha=1;
+ }else if(series===1){
+  rect('#f4e5c7',0,0,w,h);
+  g.save();
+  if(version===1){g.translate(w,h);g.rotate(Math.PI)}
+  if(version===2){g.translate(w,0);g.scale(-1,1)}
+  disc('#d74c28',207,142,version===2?119:98);
+  g.fillStyle='#192128';g.beginPath();g.moveTo(0,400);g.bezierCurveTo(172,405,20,70,174,22);g.bezierCurveTo(88,107,342,399,116,521);g.lineTo(0,521);g.fill();
+  g.strokeStyle='#e2b773';g.lineWidth=1.2;
+  for(let i=0;i<29;i++){g.beginPath();g.moveTo(0,230+i*5);g.bezierCurveTo(113,198+i*3,169,497-i*6,w,407-i*5);g.stroke()}
+  if(version!==0)disc('#db6f36',105,360,42);
+  g.restore();
+ }else{
+  gradient(0,['#acc7b3','#ffeab7','#76988d']);
+  disc('#fff3c9',version===1?87:261,110,36);
+  const colors=['#a9baa2','#83a793','#679786','#3a7a6c','#235853','#133d36','#072c27'];
+  for(let k=0;k<7;k++){
+   const phase=rand()*6;
+   for(let x=0;x<w;x++){
+    const y=188+k*45+Math.sin(phase+x/81)*48+Math.sin(x/32+phase)*11+rand()*6;
+    rect(colors[k],x,y,1,h-y);
+    for(let j=0;j<4;j++)rect('rgba(255,243,186,.11)',x,y+rand()*39,1,rand()*5);
+   }
+  }
+ }
+ const img=g.getImageData(0,0,w,h);
+ for(let i=0;i<img.data.length;i+=4){
+  const grain=(rand()+rand()-1)*27;
+  for(let j=0;j<3;j++)img.data[i+j]+=grain;
+ }
+ g.putImageData(img,0,0);
+}
+function galleryRoom(){
+ return '<section class="room" id="art-room" tabindex="-1" aria-label="작품 선택 체험"><div class="room-label"><small>관람 체험 · 포트폴리오용 예시 작품</small><button type="button" hidden>다시 고르기</button></div><div class="pictures"></div><p aria-live="polite"></p></section>';
+}
+function displayStudies(selected=-1){
+ const room=$('#art-room'),wall=room.querySelector('.pictures'),back=room.querySelector('button'),inside=selected!==-1;
+ const last=room.dataset.series;
+ room.dataset.series=selected;
+ back.hidden=!inside;
+ wall.replaceChildren();
+ for(let i=0;i<3;i++){
+  const s=inside?selected:i,v=inside?[1,0,2][i]:0;
+  const frame=document.createElement(inside?'div':'button');
+  const painting=document.createElement('canvas');
+  painting.width=360;painting.height=460;
+  painting.setAttribute('role','img');painting.setAttribute('aria-label',studies[s][v+1]);
+  if(!inside){
+   frame.type='button';
+   frame.setAttribute('aria-label',studies[s][1]+' 선택');
+   frame.onclick=()=>displayStudies(i);
+  }
+  drawStudy(painting,s,v);
+  frame.append(painting);wall.append(frame);
+ }
+ room.querySelector('p').textContent=inside?'〈'+studies[selected][0]+'〉 · 같은 작가의 다른 두 작품을 양옆에 걸었어요.':'마음이 가는 그림을 한 점 골라 보세요.';
+ back.onclick=()=>displayStudies();
+ if(inside)back.focus({preventScroll:true});
+ else if(last>=0)wall.children[last].focus({preventScroll:true});
+}
+function detectiveDesk(p){
+ const answers=['잘 쓰고 있어요','거의 안 썼어요','잘 모르겠어요'];
+ return '<aside class="desk" aria-label="애낌 알림 체험"><div class="desk-title">'+shot(p,2,'')+'<div><small>햄스터 탐정 · 알림 체험 예시</small><strong>결제일이 다가와요. 이번 달 얼마나 보셨나요?</strong></div></div><div class="replies">'+answers.map(a=>'<button type="button" aria-pressed="false">'+a+'</button>').join('')+'</div><output aria-live="polite">답을 고르면 탐정이 다음 단서를 알려 드려요.</output></aside>';
+}
+function initDesk(){
+ const desk=$('.desk'),buttons=desk.querySelectorAll('button');
+ const clues=['자주 본다면 지금 내는 요금과 할인 혜택을 비교해 봐요.','마지막으로 본 날이 언제였죠? 다음 달에도 이용할지 살펴봐요.','시청 기록을 열어 볼까요? 이번 달에 본 작품이 첫 단서예요.'];
+ buttons.forEach((button,i)=>button.onclick=()=>{
+  buttons.forEach(b=>b.setAttribute('aria-pressed',b===button));
+  desk.querySelector('output').textContent=clues[i];
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)desk.querySelector('img').animate([{transform:'none'},{transform:'translateY(-6px) rotate(-6deg)'},{transform:'none'}],{duration:370});
+ });
+}
+function whaleSketch(){
+ return '<svg class="sky-whale" viewBox="0 0 220 146" aria-hidden="true"><circle cx="133" cy="69" r="54" fill="#fff6c7"/><path d="M48 83Q45 63 18 57Q19 78 36 87Q21 91 20 111Q39 109 52 94C73 127 171 124 192 73C207 35 168 25 133 45C99 65 77 95 48 83Z" fill="#186875"/><path d="M54 95Q122 122 190 77C172 116 88 133 54 95" fill="#85ccbc"/><path d="M114 95Q99 111 95 130Q122 127 135 97" fill="#207889"/><circle cx="164" cy="68" r="3.3" fill="#fcffdf"/><path d="M144 31Q135 14 124 17M150 29Q148 13 157 9" stroke="#359a9c" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
+}
+
+function example(p,j,print=false){
+ if(!print && p.key==='sub' && j===0)return detectiveDesk(p);
+ return p.message && j===2?'<aside class="whale-note"><small>고래 AR 필터 · 메시지 예시</small><blockquote>“'+p.message+'”</blockquote>'+(!print && p.key==='park'?whaleSketch():'')+'</aside>':'';
 }
 function story(p) {
-  return p.story.map(([label,text],j) => '<section class="paragraph"><h4>'+label+'</h4>'+(p.key==='park'&&j===3?diagram('park-4'):'<p>'+text+'</p>')+example(p,j)+'</section>').join('');
+  return p.story.map(([label,text],j) => '<section class="paragraph"><h4>'+label+'</h4>'+(p.key==='park'&&j===3?diagram('park-4'):'<p>'+text+'</p>')+example(p,j,true)+'</section>').join('');
 }
 function screenShot(p,i,alt=''){
  const img='<img src="'+source(p,i)+'" alt="'+alt+'">';
@@ -318,7 +424,7 @@ function illustration(p){
   case 'park':return previewButton(p,0,'<div class="park-print"><b>Seoul Forest</b>'+shot(p,0)+'<span>서울디자인거버넌스 <i>2022</i></span></div>');
   case 'press':return reporter('reportHero');
   case 'ops':return '<div class="monitor"><div><i></i><i></i><i></i>Ops-Monitor</div><svg viewBox="0 0 440 124"><path d="M0 58h83l16-21 19 21h47l15-43 30 96 19-53h32l17-12 7 12h52l14-36 17 58 13-22h59"/></svg><span>Health Check　→　Webhook</span></div><div class="tests"><b>48</b> Tests</div>';
-  case 'art':return previewButton(p,0,shot(p,0));
+  case 'art':return previewButton(p,0,shot(p,0))+'<a class="enter-room" href="#art-room" aria-label="아넥트 작품 선택 체험으로 이동">Enter</a>';
  }
 }
 function detailView(p,i){
@@ -330,7 +436,7 @@ function detailView(p,i){
  const facts='<dl class="facts"><div><dt>'+(p.when.includes('프로젝트')?'구성':'기간')+'</dt><dd>'+period.replace(' / ','<br>')+'</dd></div><div><dt>맡은 일</dt><dd>'+p.role+'</dd></div><div><dt>결과</dt><dd><strong>'+outcome+'</strong><span>'+caption+'</span></dd></div></dl>';
  const {index,rows}=narrative(p);
  const choices=toolPanel(p);
- const media=p.key==='ops'?simulation():p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos&&p.key!=='art'?photos(p):processLine(p.key);
+ const media=p.key==='art'?galleryRoom():p.key==='ops'?simulation():p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos&&p.key!=='art'?photos(p):processLine(p.key);
  return '<div class="reading">'+poster+'<div class="wrap article-wrap">'+facts+'<div class="story-grid">'+index+'<div class="story-body">'+media+rows+choices+'</div></div></div></div>';
 }
 order.forEach((i,pos)=>{
@@ -351,6 +457,7 @@ projects.forEach((p,i)=>{
 });
 document.querySelectorAll('.sim button').forEach((b,i)=>b.onclick=()=>setCheck(i));
 setCheck(1);
+initDesk();
 $('#paper-index').innerHTML='<h2>프로젝트</h2><ol>'+projects.map((p,i)=>'<li><b>'+num(i+1)+'</b><a href="#'+p.key+'">'+names[i]+'</a><div>'+p.title+'</div></li>').join('')+'</ol>';
 $('#decisions').innerHTML='<h2>업무별 도구 선택과 활용</h2>'+projects.map((p,i)=>'<section><h3>'+names[i]+'</h3><h4>'+p.tools[0][1]+'</h4><p>'+p.tools[0][2]+' '+p.tools[0][3]+'</p></section>').join('');
 function subset(){
@@ -383,6 +490,7 @@ function route(hash,restore){
  let target=dest;
  if(inner){
   reader.dataset.key=key;
+  if(key==='art'&&!$('#art-room canvas'))displayStudies();
   if(!subset().includes(selected))filter(0);
   const list=subset(),n=list.indexOf(selected);
   $('#position').textContent=num(n+1)+' / '+num(list.length);
