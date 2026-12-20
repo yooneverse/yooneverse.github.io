@@ -42,7 +42,7 @@ function photos(p,print=false) {
 }
 const glyphs={
  people:'M14 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8M16 4a4 4 0 0 1 0 7m1 4q5 0 5 6',
- guide:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5Q17 3 12 6v14',
+ guide:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h4',
  sound:'M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4',
  tasks:'M4 3h16v18H4zM8 9l1 1 2-3m3 2h3M8 15l1 1 2-3m3 2h3',
  route:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zM9 3v15m6-12v15',
@@ -162,6 +162,7 @@ const diagrams={
  'sub-5':[['tasks','업무 배분','5인 팀 담당 업무'],['calendar','일정 공유','우선순위와 마감일'],['send','공지 자동화','팀 채널로 전달']],
  'park-1':[['people','12명','프로젝트 팀'],['talk','7명','현장 조사 참여'],['lookup','220명','서울숲 방문객 인터뷰']],
  'park-4':[['vote','1위','서울시 엠보팅'],['budget','6억 5천만 원','시민참여예산 반영'],['award','창의상','서울특별시장상']],
+ 'press-3':[['guide','회의록 정리','논의 내용과 관련 서류'],['send','자료 전달','Word 문서 · PDF'],['display','추가 화상 회의','필요할 때 함께 확인']],
  'press-2':[['calendar','23명 전체','취재일 · 제출 현황 공유'],['talk','일대일','변경 가능 일정 확인'],['people','2~3명씩','공동 취재 · 집필']],
  'art-3':[['museum','전시 작품','저작권 검토'],['people','이미지 속 인물','초상권 검토'],['guide','이용정책','검토 사항 반영']]
 };
@@ -334,6 +335,7 @@ projects.forEach((p,i)=>{
 });
 document.querySelectorAll('.sim button').forEach((b,i)=>b.onclick=()=>setCheck(i));
 setCheck(1);
+$('#paper-index').innerHTML='<h2>프로젝트</h2><ol>'+projects.map((p,i)=>'<li><b>'+num(i+1)+'</b><a href="#'+p.key+'">'+names[i]+'</a><div>'+p.title+'</div></li>').join('')+'</ol>';
 $('#decisions').innerHTML='<h2>업무별 도구 선택과 활용</h2>'+projects.map((p,i)=>'<section><h3>'+names[i]+'</h3><h4>'+p.tools[0][1]+'</h4><p>'+p.tools[0][2]+' '+p.tools[0][3]+'</p></section>').join('');
 function subset(){
  return order.filter(i=>!category||projects[i].category===filters[category].textContent);
@@ -442,7 +444,7 @@ zoom.onkeydown = e=>{
 
 const intro=$('#intro'),stage=$('.stage-art'),pitch=$('#pitch'),jump=$('#explore');
 const slides=[
- ['김지윤　/　교육 운영 · 팀 운영','<em>Flow</em><span>maker<i>.</i></span>','한 사람씩 이야기를 듣고,<br>각자가 잘할 수 있는 역할을 함께 찾습니다.','프로젝트 보기','work'],
+ ['김지윤　/　교육 운영 · 서비스 기획','<em>Flow</em><span>maker<i>.</i></span>','한 사람씩 이야기를 듣고,<br>각자가 잘할 수 있는 역할을 함께 찾습니다.','프로젝트 보기','work'],
  ['SSAFY　/　교육 운영','다섯 곳의 일정,<br><em>하나의 기준.</em>','캠퍼스마다 다른 방문 일정을 모아<br>출발 전 안내부터 현장 인증, 정산까지 조율했습니다.','필드트립 보기','trip'],
  ['애낌　/　기획 · 프론트엔드','구독료는 어디로<br><em>사라졌을까?</em>','기존 요금과 혜택을 적용한 요금을 나란히 놓고<br>조건을 확인한 자리에서 바로 신청할 수 있게 했습니다.','애낌 보기','sub'],
  ['서울숲　/　프로젝트 리더','발밑의 꽃을<br><em>보셨나요?</em>','서울숲에 초록색 기둥형 안내 시설물을 새로 설치했습니다.<br>노란 화살표는 풀 아래에서 자라는 꽃을 가리킵니다.','서울숲 보기','park']

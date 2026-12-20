@@ -430,7 +430,7 @@ html,body,main,main>section,#intro,#reader,#reader[hidden],.case[hidden],.case{d
 #intro:before{content:"김지윤   /   교육 운영 · 서비스 기획";display:block;color:#0e503e;font-size:30px;font-weight:750;margin:20px 0}
 #intro .stage{display:block;padding:0}
 #intro .stage .copy{display:none}
-#intro:after{display:block!important;position:static;content:"한 사람씩 이야기를 듣고, 각자가 잘할 수 있는 역할을 함께 찾습니다. 회의에 참석하지 못한 동료에게는 기록을 남기고, 처음 업무를 맡는 사람에게는 판단 기준을 나눕니다. 누구나 다음 일을 스스로 이어 갈 수 있도록 돕는 인사 운영에 관심이 있습니다.";font-size:16px;line-height:1.9;background:none;color:#192b25;margin-bottom:40px;width:auto;height:auto}
+#intro:after{display:block!important;position:static;content:"한 사람씩 이야기를 듣고, 각자가 잘할 수 있는 역할을 함께 찾습니다.";font-size:16px;line-height:1.9;background:none;color:#192b25;margin-bottom:40px;width:auto;height:auto}
 #work{display:none!important}
 #reader{break-before:page}
 .case,.case[hidden]{padding:12px 0 24px;border-top:2px solid #133d33}
@@ -710,7 +710,7 @@ footer .foot-links{margin-top:28px;justify-content:space-between}
 }
 @media print{
 main>#awards,#approach .lead,#approach .feature,.split h2 small,header:after{display:none!important}
-#approach .block:before{content:'일하는 방식';display:block;font-size:22px;font-weight:700}
+#approach .block:before{display:none}
 }
 /* The two source screenshots have different margins. Crop to the display bounds
    before applying the shadow, including in the dialog and on paper. */
@@ -1155,13 +1155,13 @@ footer .wrap{flex-wrap:wrap}
 .diagram b{font-size:18px;line-height:1.4;letter-spacing:-.045em}
 .diagram small{font-size:14px;line-height:1.5}
 @media screen{
-#team.methods{display:block;margin:64px auto 0;padding-bottom:clamp(40px,6vw,100px)}
-#team .team-intro{margin:0 0 36px}
-#team .team-intro small{font-weight:600;color:var(--green);font-size:16px}
-#team .team-intro h2{font-size:clamp(32px,3.7vw,62px);line-height:1.24;letter-spacing:-.06em;margin-top:14px}
-.methods .handoff{display:flex;align-items:center;gap:12px;grid-column:3;font-size:15px;color:var(--green);margin-top:18px}
-.handoff i{font-style:normal}
-#team .method-links a{text-decoration:none;font-size:15px;font-weight:620}
+
+
+
+
+
+
+
 #timeline h2{font-size:clamp(23px,2.2vw,36px)}
 .history li{position:relative;border-left:1px solid var(--rule);padding-left:20px}
 .history li:before{content:'';position:absolute;border:2px solid white;width:9px;height:9px;left:-7px;top:20px;border-radius:50%;background:#517e69}
@@ -1227,10 +1227,10 @@ body:has(#reader[data-key=press]:not([hidden])) :is(header,footer),#reader[data-
  .sim dd{font-size:15px}
 }
 @media(max-width:800px){
- #team.methods{margin-top:26px}
- .methods .handoff{grid-column:2;gap:8px;flex-wrap:wrap;font-size:13px;margin-top:8px}
- #team .team-intro{margin-bottom:26px}
- #team .team-intro small{font-size:14px}
+
+
+
+
  #press .poster h2{font-size:44px}
  .tool-panel{padding-top:26px}
  .tool-panel h4{margin-bottom:16px}
@@ -1247,7 +1247,7 @@ body:has(#reader[data-key=press]:not([hidden])) :is(header,footer),#reader[data-
  .diagram:not(.outcomes) li:not(:last-child):after{top:auto;bottom:-10px;left:11px;rotate:135deg;width:5px;height:5px}
  .sim [role=group],.sim dl{grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
  .sim-live p{min-height:0}
- .methods .handoff b{font-size:12px}
+
 }
 }
 @media print{
@@ -1257,8 +1257,8 @@ body:has(#reader[data-key=press]:not([hidden])) :is(header,footer),#reader[data-
  #decisions h3,#decisions h4{font-size:14px;margin:0;line-height:1.45}
  #decisions h4{grid-row:2;grid-column:1;color:#116448}
  #decisions p{grid-row:1/3;grid-column:2;font-size:13px;line-height:1.62}
- .team-intro{display:none}
- #team .handoff{color:#185340;font-size:14px;display:flex;gap:10px;margin-top:10px}
+
+
  .diagram{margin:0;grid-column:2;gap:10px;background:#eff5ee;padding:12px}
  .diagram svg{width:19px;height:19px;color:#16573e}
  .diagram b{font-size:15px}
@@ -1272,12 +1272,12 @@ body:has(#reader[data-key=press]:not([hidden])) :is(header,footer),#reader[data-
  #career .duties dt,#career .duties dd{font-size:13px;line-height:1.5;margin:0}
 }
 @media screen {
- #team{scroll-margin-top:32px}
+
  .sim,.tool-panel{scroll-margin-top:24px}
 
 }
 @media print {
- #intro:before{content:"김지윤   /   교육 운영 · 팀 운영"}
+ #intro:before{content:"김지윤   /   교육 운영 · 서비스 기획"}
  #career.split,#skills.split{margin:0;padding:12px 0!important}
  #career.split article+article,#skills.split article+article{margin-top:10px;padding-top:10px}
  #career .duties dt,#career .duties dd{line-height:1.4}
@@ -1330,4 +1330,15 @@ body:has(#reader[data-key=press]:not([hidden])) :is(header,footer),#reader[data-
  @media(max-width:1050px){#intro[data-scene="0"] #pitch p{font-size:clamp(14px,1.69vw,18px)}}
  @media(max-width:800px){#intro[data-scene="0"] #pitch p{font-size:clamp(14px,4.08vw,18px)}}
  @media(max-height:540px){#intro[data-scene="0"] #pitch p{font-size:14px}}
+}
+
+#paper-index{display:none}
+@media print{
+ #paper-index{display:block}
+ #paper-index h2{font-size:22px;margin-bottom:12px}
+ #paper-index ol{list-style:none;padding:0}
+ #paper-index li{display:grid;grid-template-columns:35px 155px 1fr;border-top:1px solid #b8cec4;padding:17px 0;gap:9px;font-size:14px;align-items:baseline}
+ #paper-index b{color:#377359;font:italic 16px Georgia}
+ #paper-index a{font-size:15px;font-weight:670;color:#09482f;text-decoration:none}
+ #press.case .paragraph p{line-height:1.57}
 }
