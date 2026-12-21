@@ -477,7 +477,7 @@ initDesk();
 $('#paper-index').innerHTML='<h2>프로젝트</h2><ol>'+projects.map((p,i)=>'<li><b>'+num(i+1)+'</b><a href="#'+p.key+'">'+names[i]+'</a><div>'+p.title+'</div></li>').join('')+'</ol>';
 $('#decisions').innerHTML='<h2>업무별 도구 선택과 활용</h2>'+projects.map((p,i)=>'<section><h3>'+names[i]+'</h3><h4>'+p.tools[i===3?1:0][1]+'</h4><p>'+p.tools[i===3?1:0][2]+' '+p.tools[i===3?1:0][3]+'</p></section>').join('');
 function subset(){
- return order.filter(i=>!category||projects[i].category===filters[category].textContent);
+ return (window.portfolioReads?.rank(order)||order).filter(i=>!category||projects[i].category===filters[category].textContent);
 }
 function filter(i){
  category=i;
@@ -529,6 +529,7 @@ function route(hash,restore){
   if(restore.tile)tiles.querySelector('[href="'+restore.tile+'"]')?.focus({preventScroll:true});
  }else if(target===reader||target.id==='intro'||target===main)window.scrollTo(0,0);
  else target.scrollIntoView({block:'start'});
+ window.dispatchEvent(new CustomEvent('portfolio:navigate',{detail:{project:key||null,target:dest.id,restoring:restore?.scroll!=null}}));
 }
 history.scrollRestoration='manual';
 document.addEventListener('click',e=>{
@@ -585,7 +586,7 @@ zoom.onkeydown = e=>{
 
 const intro=$('#intro'),stage=$('.stage-art'),pitch=$('#pitch'),jump=$('#explore');
 const slides=[
- ['김지윤　/　교육 운영 · 서비스 기획','<em>Flow</em><span>maker<i>.</i></span>','한 사람씩 이야기를 듣고,<br>각자가 잘할 수 있는 역할을 함께 찾습니다.','프로젝트 보기','work'],
+ ['김지윤　/　교육 운영 · 서비스 기획','<em>Flow</em><span>maker<i>.</i></span>','한 사람씩 이야기를 듣고,<br>각자가 잘할 수 있는 역할을 함께 찾습니다.','선택의 기록 보기','choices'],
  ['SSAFY　/　교육 운영','다섯 곳의 일정,<br><em>하나의 기준.</em>','캠퍼스마다 다른 방문 일정을 모아<br>출발 전 안내부터 현장 인증, 정산까지 조율했습니다.','필드트립 보기','trip'],
  ['애낌　/　기획 · 프론트엔드','매달 내는 구독료,<br><em>얼마나 아낄까?</em>','기존 요금과 혜택을 적용한 요금을 나란히 놓고<br>조건을 확인한 자리에서 바로 신청할 수 있게 했습니다.','애낌 보기','sub'],
  ['서울숲　/　프로젝트 리더','서울숲에서<br><em>고래를 만나다.</em>','고래를 따라 도착한 포토존에서<br>발밑의 작은 꽃을 지키는 이야기를 전했습니다.','서울숲 보기','park']
