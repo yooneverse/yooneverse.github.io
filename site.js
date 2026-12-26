@@ -286,7 +286,7 @@ function diagram(id){
  return '<ol class="diagram'+(outcome?' outcomes':'')+'">'+steps.map(([pic,a,b])=>'<li>'+pict(pic)+'<b>'+a+'</b><small>'+b+'</small></li>').join('')+'</ol>';
 }
 function toolPanel(p){
- return '<details tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><summary>도구와 선택 이유</summary>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title.replaceAll(' · ', ', ')+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</details>';
+ return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>도구를 고른 이유와 적용 범위</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title.replaceAll(' · ', ', ')+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
 }
 function guidepost(p){
  const [quote,description]=p.story[1][1].split('” ');
@@ -307,7 +307,7 @@ function caseContent(p,j,id){
  if(id==='park-2')return guidepost(p);
  const item=p.sections[j];
  const body=item.body.map(t=>'<p>'+t+'</p>').join('');
- const table=evidencePosition[p.key]===j?evidenceTable(p):item.rows?detailsList(item.rows):item.channel?channelRecord(item.channel):'';
+ const table=item.rows?detailsList(item.rows):item.channel?channelRecord(item.channel):'';
  const next=item.next?'<a class="related-record" href="#'+item.next[0]+'"><div><small>'+item.next[1]+'</small><b>'+item.next[2]+'</b></div>'+icon('arrow')+'</a>':'';
  const note=item.aside?'<aside class="takeaway"><b>'+item.aside[0]+'</b><p>'+item.aside[1]+'</p></aside>':'';
  const media=id==='sub-2'?photos(p):'';
@@ -443,33 +443,6 @@ function illustration(p){
   case 'art':return previewButton(p,0,shot(p,0))+'<a class="enter-room" href="#art-room" aria-label="아넥트 작품 선택 체험으로 이동">Enter</a>';
  }
 }
-// Compact examples of the confirmed workflows, integrated into the project narrative.
-const publicEvidence={
- trip:{title:'필드트립 공통 운영 가이드',headers:['단계','확인 사항'],rows:[
-  ['출발 전','캠퍼스별 방문지 · 일정 · 공지 시점'],
-  ['현장','포토스탬프 참여 기록 · 영수증 보관'],
-  ['활동 후','결과보고서 · 영수증 대조']
- ]},
- map:{title:'대표 오류 유형별 검수 기준',headers:['오류 유형','확인 기준'],rows:[
-  ['폐업','공공데이터 · 사업자 정보 대조'],
-  ['이전','동일 사업자의 새 주소 확인'],
-  ['중복 등록','상호 · 주소 비교'],
-  ['카테고리 오분류','실제 업종 · 분류 확인'],
-  ['매칭 오류','잘못 연결된 정보 확인']
- ]},
- press:{title:'기사 일정 및 역할 관리',headers:['관리 자료','기록 항목'],rows:[
-  ['1:1 채팅','참여 가능일 · 변경 요청'],
-  ['공유 시트','취재일 · 제출 현황'],
-  ['한글 · Word 기획서','취재 주제 · 기사 방향'],
-  ['회의록 · 자료','논의 내용 · 변경 사항']
- ]}
-};
-const evidencePosition={trip:1,map:1,press:2};
-function evidenceTable(p){
- const e=publicEvidence[p.key];
- if(!e)return '';
- return '<section class="public-evidence" aria-labelledby="'+p.key+'-evidence-title"><div class="evidence-heading"><h4 id="'+p.key+'-evidence-title">'+e.title+'</h4></div><table><thead><tr>'+e.headers.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+e.rows.map(r=>'<tr>'+r.map((t,i)=>i===0?'<th scope="row">'+t+'</th>':'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table><small class="evidence-note">업무 경험을 바탕으로 정리한 예시입니다.</small></section>';
-}
 function detailView(p,i){
  const [name,tagline,kind,outcome,caption]=editions[p.key];
  const lead=p.lead;
@@ -546,7 +519,6 @@ function route(hash,restore){
   }
   document.title=names[selected]+' — 김지윤';
   if(dest.id===key)target=reader;
-  if(dest.matches('details.tool-panel'))dest.open=true;
   (target===reader?dest.querySelector('h2'):dest).focus({preventScroll:true});
  }else{
   document.title=appTitle;
