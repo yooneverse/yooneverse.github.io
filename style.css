@@ -1975,3 +1975,45 @@ body:not(.in-case) main{overflow-x:clip}
 @media screen{
  #reader[data-key] .story-body .note>p strong{font-weight:690;color:var(--accent)}
 }
+
+/* Hiring scan layer. Keep the original cover art, themes, story and interactions. */
+@media screen{
+ #intro[data-scene="0"] .kicker b{font-size:clamp(13px,1.2vw,18px);font-weight:660;color:#eef7e9;letter-spacing:-.035em}
+ #intro .hero-results strong{font-size:clamp(17px,1.76vw,27px);font-weight:760;font-variant-numeric:tabular-nums}
+ #intro .hero-results span{font-weight:520;color:#f0f3ef;line-height:1.5}
+ #work .work-meta{color:#d2e8be;font-weight:630}
+ #work .summary-line{display:block;line-height:1.65;font-size:clamp(13px,1.05vw,16px);color:#e3e7e1}
+ #work .summary-line:before{display:inline-block;vertical-align:middle;margin-right:8px;background:#a1be95}
+ #work .summary-line strong{color:#d4f2b8;font-size:clamp(17px,1.45vw,23px);font-weight:750;letter-spacing:-.045em;white-space:normal}
+ #reader[data-key] .facts .case-result dd{min-width:0;text-wrap:pretty}
+ #reader[data-key] .facts .case-result-value{display:block;font-size:clamp(25px,2.5vw,38px);line-height:1.12;letter-spacing:-.055em;font-weight:780;color:var(--accent);font-variant-numeric:tabular-nums;word-break:keep-all;text-wrap:pretty}
+ #reader[data-key] .facts .case-result-label{font-size:clamp(14px,1.18vw,18px);font-weight:650;line-height:1.5;color:var(--ink);margin-top:8px}
+ #reader[data-key] .facts .case-result-detail{font-size:13px;line-height:1.65;margin-top:5px;text-wrap:pretty}
+ #reader[data-key] .facts .case-keywords{display:flex;flex-wrap:wrap;gap:6px 7px;list-style:none;padding:0;margin:12px 0 0}
+ #reader[data-key] .facts .case-keywords li{font-size:12px;font-weight:630;color:var(--accent);padding:4px 8px;border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:5px;background:color-mix(in srgb,var(--accent) 5%,transparent);line-height:1.35;word-break:keep-all;letter-spacing:-.02em}
+ #reader[data-key] .facts .case-result-evidence{list-style:none;display:flex;flex-wrap:wrap;gap:10px 24px;padding:11px 0 0;margin:13px 0 0;border-top:1px solid var(--case-line)}
+ #reader[data-key] .facts .case-result-evidence li{display:flex;gap:3px;flex-direction:column}
+ #reader[data-key] .facts .case-result-evidence b{font-size:clamp(19px,1.73vw,27px);font-weight:740;letter-spacing:-.04em;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--accent)}
+ #reader[data-key] .facts .case-result-evidence small{font-size:12px;font-weight:500;line-height:1.4;color:var(--dim)}
+ #reader[data-key=map] .facts :is(.case-result-value,.case-result-evidence b){color:#ffdf31}
+ #reader[data-key=ops] .facts :is(.case-result-value,.case-result-evidence b){color:#aaf0d0}
+ #reader[data-key=busan] .facts :is(.case-result-value,.case-result-evidence b){color:#fff}
+ #reader:is([data-key=map],[data-key=ops],[data-key=busan]) .facts :is(.case-result-label,.case-result-detail,.case-result-evidence small){color:#f0f3ef}
+ #reader[data-key=map] .facts .case-keywords li{color:#ffe572;border-color:#ffdf3155;background:#ffdf3110}
+ #reader[data-key=ops] .facts .case-keywords li{color:#b0f4d8;border-color:#aaf0d055;background:#aaf0d010}
+ #reader[data-key=busan] .facts .case-keywords li{color:#fff;border-color:#ffffff66;background:#ffffff14}
+ #reader:is([data-key=map],[data-key=ops]) .facts .case-result-evidence{border-color:#ffffff36}
+ #reader[data-key] .story-body .note>p strong{font-weight:740;color:var(--accent);background:linear-gradient(transparent 72%,color-mix(in srgb,var(--accent) 12%,transparent) 72%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+ @media(max-width:800px){
+  #reader[data-key] .facts .case-result-value{font-size:clamp(23px,6vw,30px)}
+  #reader[data-key] .facts .case-result-label{font-size:14px}
+  #reader[data-key] .facts .case-result-evidence{gap:8px 16px;margin-top:10px;padding-top:10px}
+  #reader[data-key] .facts .case-keywords{margin-top:9px;gap:5px}
+  #reader[data-key] .facts .case-keywords li{font-size:11px;padding:3px 6px}
+  #reader[data-key] .facts>div+div{padding-top:12px;border-left:none;border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}
+ }
+ @media(max-width:690px){
+  #intro .hero-results strong{font-size:clamp(13px,4.35vw,19px)}
+  #intro[data-scene="0"] .kicker b{font-size:12px}
+ }
+}
