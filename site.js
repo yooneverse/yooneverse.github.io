@@ -1,861 +1,249 @@
-const $ = selector => document.querySelector(selector);
-const icon = (id, cls='') => '<svg class="'+cls+'" aria-hidden="true"><use href="#'+id+'"/></svg>';
-const menu = $('#menu'), nav = $('#nav');
-function toggleMenu(open) {
-  menu.setAttribute('aria-expanded', open);
-  menu.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
-  nav.classList.toggle('open', open);
-}
-menu.onclick = () => toggleMenu(!nav.classList.contains('open'));
-document.addEventListener('click', event => {
-  if (!menu.contains(event.target)) toggleMenu(false);
-});
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && nav.classList.contains('open')) {
-    toggleMenu(false);
-    menu.focus();
-  }
-});
-$('#save').onclick = () => window.print();
-const cards=$('#cards'), zoom=$('#zoom');
-let active,photoIndex;
-const files={sub:['sub2.webp','sub5.webp','detective.png'],art:['art1.png'],park:['park1.png','park2.png','park3.png','park4.png'],busan:['busan1.webp','busan2.webp']};
-const source=(p,i)=>'assets/'+files[p.key][i];
-// A small, self-contained exhibition. The studies are drawn here for this demonstration.
-const studies=[
- ['수평선','해 질 무렵 푸른 바다에 비친 빛','남색 바다와 옅은 분홍빛 하늘','금빛 물결 위에 떠오른 달'],
- ['겹','붉은 원과 겹쳐진 검은 곡선','주홍빛 아치와 곡선','둥근 해와 검은 반원'],
- ['숲의 온도','안개 속 겹겹이 이어진 초록 산','산 사이를 흐르는 새벽 안개','볕이 닿은 숲의 능선']
-];
-function drawStudy(canvas,series,version){
- const g=canvas.getContext('2d'), w=canvas.width,h=canvas.height;
- let seed=237+series*25+version;
- const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- function rect(col,x,y,a,b){g.fillStyle=col;g.fillRect(x,y,a,b)}
- function disc(col,x,y,r){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill()}
- function gradient(y,colors){
-  const grad=g.createLinearGradient(0,y,0,h);
-  colors.forEach((c,i)=>grad.addColorStop(i/(colors.length-1),c));
-  rect(grad,0,y,w,h-y);
- }
- if(series===0){
-  const split=[232,314,185][version], sun=[225,129,195][version];
-  gradient(0,[['#739dc1','#fbccc0','#fff3c8'],['#e1b6af','#fadaa9','#ffe9b5'],['#284578','#8c95bc','#d8b691']][version]);
-  disc('#fff5d1',sun,split-62,version===2?26:15);
-  gradient(split,['#4e769a','#214776','#101e42']);
-  for(let i=0;i<8000;i++){
-   const pos=rand(),y=split+pos*(h-split),x=rand()*w;
-   const sheen=Math.abs(x-sun)<(rand()*rand())*(18+100*pos);
-   g.globalAlpha=.14+rand()*.72;
-   rect(sheen?(rand()>.5?'#ffca90':'#fff0c8'):['#90a9c4','#152848','#b1c6d2','#0c2c66','#304871'][i%5],x,y,2+rand()*(7+pos*20),.4+rand()*pos*3);
-  }
-  g.globalAlpha=1;
- }else if(series===1){
-  rect('#f4e5c7',0,0,w,h);
-  g.save();
-  if(version===1){g.translate(w,h);g.rotate(Math.PI)}
-  if(version===2){g.translate(w,0);g.scale(-1,1)}
-  disc('#d74c28',207,142,version===2?119:98);
-  g.fillStyle='#192128';g.beginPath();g.moveTo(0,400);g.bezierCurveTo(172,405,20,70,174,22);g.bezierCurveTo(88,107,342,399,116,521);g.lineTo(0,521);g.fill();
-  g.strokeStyle='#e2b773';g.lineWidth=1.2;
-  for(let i=0;i<29;i++){g.beginPath();g.moveTo(0,230+i*5);g.bezierCurveTo(113,198+i*3,169,497-i*6,w,407-i*5);g.stroke()}
-  if(version!==0)disc('#db6f36',105,360,42);
-  g.restore();
- }else{
-  gradient(0,['#acc7b3','#ffeab7','#76988d']);
-  disc('#fff3c9',version===1?87:261,110,36);
-  const colors=['#a9baa2','#83a793','#679786','#3a7a6c','#235853','#133d36','#072c27'];
-  for(let k=0;k<7;k++){
-   const phase=rand()*6;
-   for(let x=0;x<w;x++){
-    const y=188+k*45+Math.sin(phase+x/81)*48+Math.sin(x/32+phase)*11+rand()*6;
-    rect(colors[k],x,y,1,h-y);
-    for(let j=0;j<4;j++)rect('rgba(255,243,186,.11)',x,y+rand()*39,1,rand()*5);
-   }
-  }
- }
- const img=g.getImageData(0,0,w,h);
- for(let i=0;i<img.data.length;i+=4){
-  const grain=(rand()+rand()-1)*27;
-  for(let j=0;j<3;j++)img.data[i+j]+=grain;
- }
- g.putImageData(img,0,0);
-}
-function galleryRoom(){
- return '<section class="room" id="art-room" tabindex="-1" aria-label="작품 선택 체험"><div class="room-label"><small>관람 체험 · 포트폴리오용 예시 작품</small><button type="button" hidden>다시 고르기</button></div><div class="pictures"></div><p aria-live="polite"></p></section>';
-}
-function displayStudies(selected=-1){
- const room=$('#art-room'),wall=room.querySelector('.pictures'),back=room.querySelector('button'),inside=selected!==-1;
- const last=room.dataset.series;
- room.dataset.series=selected;
- back.hidden=!inside;
- wall.replaceChildren();
- for(let i=0;i<3;i++){
-  const s=inside?selected:i,v=inside?[1,0,2][i]:0;
-  const frame=document.createElement(inside?'div':'button');
-  const painting=document.createElement('canvas');
-  painting.width=360;painting.height=460;
-  painting.setAttribute('role','img');painting.setAttribute('aria-label',studies[s][v+1]);
-  if(!inside){
-   frame.type='button';
-   frame.setAttribute('aria-label',studies[s][1]+' 선택');
-   frame.onclick=()=>displayStudies(i);
-  }
-  drawStudy(painting,s,v);
-  frame.append(painting);wall.append(frame);
- }
- room.querySelector('p').textContent=inside?'〈'+studies[selected][0]+'〉 · 같은 작가의 다른 두 작품을 양옆에 걸었어요.':'마음이 가는 그림을 한 점 골라 보세요.';
- back.onclick=()=>displayStudies();
- if(inside)back.focus({preventScroll:true});
- else if(last>=0)wall.children[last].focus({preventScroll:true});
-}
-function detectiveDesk(p){
- const answers=['잘 쓰고 있어요','거의 안 썼어요','잘 모르겠어요'];
- return '<aside class="desk" aria-label="애낌 알림 체험"><div class="desk-title">'+shot(p,2,'')+'<div><small>햄스터 탐정 · 알림 체험 예시</small><strong>결제일이 다가와요. 이번 달 얼마나 보셨나요?</strong></div></div><div class="replies">'+answers.map(a=>'<button type="button" aria-pressed="false">'+a+'</button>').join('')+'</div><output aria-live="polite">답을 고르면 탐정이 다음 단서를 알려 드려요.</output></aside>';
-}
-function initDesk(){
- const desk=$('.desk'),buttons=desk.querySelectorAll('button');
- const clues=['자주 본다면 지금 내는 요금과 할인 혜택을 비교해 봐요.','마지막으로 본 날이 언제였죠? 다음 달에도 이용할지 살펴봐요.','시청 기록을 열어 볼까요? 이번 달에 본 작품이 첫 단서예요.'];
- buttons.forEach((button,i)=>button.onclick=()=>{
-  buttons.forEach(b=>b.setAttribute('aria-pressed',b===button));
-  desk.querySelector('output').textContent=clues[i];
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)desk.querySelector('img').animate([{transform:'none'},{transform:'translateY(-6px) rotate(-6deg)'},{transform:'none'}],{duration:370});
- });
-}
-function whaleSketch(){
- return '<svg class="sky-whale" viewBox="0 0 220 146" aria-hidden="true"><circle cx="133" cy="69" r="54" fill="#fff6c7"/><path d="M48 83Q45 63 18 57Q19 78 36 87Q21 91 20 111Q39 109 52 94C73 127 171 124 192 73C207 35 168 25 133 45C99 65 77 95 48 83Z" fill="#186875"/><path d="M54 95Q122 122 190 77C172 116 88 133 54 95" fill="#85ccbc"/><path d="M114 95Q99 111 95 130Q122 127 135 97" fill="#207889"/><circle cx="164" cy="68" r="3.3" fill="#fcffdf"/><path d="M144 31Q135 14 124 17M150 29Q148 13 157 9" stroke="#359a9c" stroke-width="4" stroke-linecap="round" fill="none"/></svg>';
-}
-
-function example(p,j,print=false){
- if(!print && p.key==='sub' && j===0)return detectiveDesk(p);
- return p.message && j===2?'<aside class="whale-note"><small>고래 AR 필터 · 메시지 예시</small><blockquote>“'+p.message+'”</blockquote>'+(!print && p.key==='park'?whaleSketch():'')+'</aside>':'';
-}
-function story(p) {
-  return (p.order||p.story.map((_,n)=>n+1)).map(n=>n-1).map(j=>[...p.story[j],j]).map(([label,text,j]) => '<section class="paragraph"><h4>'+label+'</h4>'+(p.key==='park'&&j===3?diagram('park-4'):'<p>'+text+'</p>')+example(p,j,true)+'</section>').join('');
-}
-function screenShot(p,i,alt=''){
- const img='<img src="'+source(p,i)+'" alt="'+alt+'">';
- return p.key==='busan'?'<span class="device'+(i===1?' voice':'')+'">'+img+'</span>':img;
-}
-function photos(p,print=false) {
-  if (!p.photos) return '';
-  return '<div class="gallery '+p.key+'">'+p.photos.map((alt,i) => {
-    if (!print && ((p.key==='sub' && i===2)||(p.key==='park' && (i===0||i===3))))return '';
-    const image = screenShot(p,i,alt);
-    const caption = '<figcaption>'+alt+'</figcaption>';
-    return '<figure>'+(print ? image : '<button data-index="'+i+'" aria-label="'+alt+' 확대">'+image+icon('expand')+'</button>')+caption+'</figure>';
-  }).join('')+'</div>';
-}
-const glyphs={
- people:'M14 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M8 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8M16 4a4 4 0 0 1 0 7m1 4q5 0 5 6',
- guide:'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 5h4',
- sound:'M3 10v4m4-8v12m5-16v20m5-16v12m4-8v4',
- tasks:'M4 3h16v18H4zM8 9l1 1 2-3m3 2h3M8 15l1 1 2-3m3 2h3',
- route:'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6zM9 3v15m6-12v15',
- talk:'M3 3h18v14h-9l-6 4v-4H3zM8 9h.1m4 0h.1m4 0h.1',
- send:'M2 11 22 3l-6 18-5-7-9-3zm9 3L22 3',
- lookup:'M10 3a7 7 0 1 1 0 14 7 7 0 1 1 0-14M15 15l6 6M7 10l2 2 4-4',
- camera:'M2 7h5l2-3h6l2 3h5v13H2zM12 9a4 4 0 1 1 0 8 4 4 0 1 1 0-8',
- server:'M3 4h18v6H3zM3 14h18v6H3zM7 7h1m-1 10h1',
- museum:'M2 9l10-6 10 6H2zM5 11v7m5-7v7m4-7v7M3 21h18',
- award:'M12 2a7 7 0 1 1 0 14 7 7 0 1 1 0-14M7 14l-2 8 5-2 2-4 2 4 5 2-2-8M9 9l2 2 4-4',
- budget:'M3 6h18v13H3zM4 6l13-4v4M21 10h-6a2 2 0 0 0 0 5h6m-5-2.5h.1',
- vote:'M6 10 3 14v7h18v-7l-3-4M3 14h18M7 11V2h10v9M10 6l1 1 3-2',
- calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4',
- display:'M2 4h20v13H2zM12 17v4m-4 0h8M10 8l5 3-5 3z'
-};
-function pict(name){return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+glyphs[name]+'"/></svg>'}
-// Original vector illustrations. Different IDs keep the cover and the article independent.
-function framing(id,art){
- return ('<svg class="feature-drawing" aria-hidden="true" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid slice"><g stroke="none">'+art+'</g></svg>').replaceAll('REF',id+'-');
-}
-function reporter(id){
- const signal=Array.from({length:87},(_,i)=>{
-  const x=i*10-30, y=6+Math.pow(Math.abs(Math.cos(i*1.31)*Math.sin(.17*i)),1.45)*(45+59*Math.sin(i*.08)**2);
-  return '<path d="M'+x+' '+(242-y)+'v'+(2*y)+'"/>';
- }).join('');
- return framing(id,`
- <defs>
- <linearGradient id="REFsilver"><stop stop-color="#292929"/><stop offset=".09" stop-color="#aaa"/><stop offset=".18" stop-color="white"/><stop offset=".26" stop-color="#aaa"/><stop offset=".53" stop-color="#444"/><stop offset=".82" stop-color="#191919"/><stop offset="1" stop-color="#888"/></linearGradient>
- <linearGradient id="REFgrip"><stop stop-color="#0a0a0a"/><stop offset=".2" stop-color="#484848"/><stop offset=".43" stop-color="#232323"/><stop offset=".83" stop-color="#050505"/><stop offset="1" stop-color="#242424"/></linearGradient>
- <linearGradient id="REFflag" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#f4f4f4"/><stop offset="1" stop-color="#c7c7c7"/></linearGradient>
- <radialGradient id="REFmic" cx=".26" cy=".18" r=".85"><stop stop-color="#848484"/><stop offset=".35" stop-color="#444"/><stop offset=".7" stop-color="#1b1b1b"/><stop offset="1" stop-color="#060606"/></radialGradient>
- <pattern id="REFmesh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="2.5" cy="2.5" r="1.7" fill="black"/><path d="M0 0H5V5" stroke="#fff" opacity=".25" stroke-width=".65"/></pattern>
- <path id="REFhead" d="M-97 -5C-97-74-60-101 0-101S97-74 97-5V63Q97 120 45 126H-45Q-97 120-97 63Z"/>
- </defs>
- <g fill="none" stroke="#8b8b8b" stroke-width="3.3" opacity=".33">${signal}</g>
- <g transform="translate(467 123) rotate(29)">
- <path d="M-46 82H46L36 490H-36Z" fill="url(#REFgrip)"/>
- <path d="M-40 271H40V284H-40Z" fill="url(#REFsilver)"/>
- <use href="#REFhead" fill="url(#REFmic)"/><use href="#REFhead" fill="url(#REFmesh)" opacity=".68"/>
- <path d="M-95 55Q0 74 95 55" stroke="#040404" stroke-width="6" fill="none"/>
- <path d="M-95 53Q0 72 95 53" stroke="url(#REFsilver)" stroke-width="4" fill="none"/>
- <g transform="translate(-7 136)">
- <path d="M-119 0L74 3 119-12-61-18Z" fill="#ddd"/>
- <path d="M74 3l45-15v106l-45 22Z" fill="#a6a6a6"/>
- <path d="M-119 0L74 3V116L-119 112Z" fill="url(#REFflag)"/>
- <text transform="rotate(1)" x="-21" y="75" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="49" letter-spacing="-3" fill="#131313">PRESS</text>
- <path d="M87 26l19-7m-19 12 19-7M87 83l19-8" stroke="#262626" stroke-width="2"/>
- </g></g>`);
-}
-function places(id){
- const cells=[];
- for(let iy=-5;iy<=5;iy++)for(let ix=-5;ix<=5;ix++){
-  const x=405+92*(ix-iy),y=330+45*(ix+iy);
-  if(x< -110||x>910||y>570||y<130)continue;
-  const h=ix===0||iy===0?6:8+(Math.abs(23*ix-13*iy)%5)*9;
-  const shade=['#252528','#323235','#393939','#29292a'][Math.abs(ix*5+iy*7)%4];
-  cells.push([y,'<g transform="translate('+x+' '+(y-h)+')"><path d="M-79 0L0 38V'+(38+h)+'L-79 '+h+'Z" fill="#181818"/><path d="M79 0L0 38V'+(38+h)+'L79 '+h+'Z" fill="#090909"/><path d="M-79 0L0-38 79 0 0 38Z" fill="'+shade+'" stroke="#454545" stroke-width="1.4"/></g>']);
- }
- const blocks=cells.sort((a,b)=>a[0]-b[0]).map(c=>c[1]).join('');
- return framing(id,`<defs>
- <linearGradient id="REFfog" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#101011"/><stop offset=".59" stop-color="#101011" stop-opacity="0"/></linearGradient>
- <linearGradient id="REFsun" x1="0" y1="0" x2=".73" y2="1"><stop stop-color="#fff383"/><stop offset=".45" stop-color="#ffde15"/><stop offset="1" stop-color="#ffb900"/></linearGradient>
- <path id="REFpin" d="M400 311C385 286 287 198 287 147a113 113 0 1 1 226 0C513 208 418 286 400 311Z"/>
- </defs>
- <rect width="800" height="480" fill="#101011"/>${blocks}
- <rect width="800" height="480" fill="url(#REFfog)"/>
- <path d="M-18 436L130 363 240 414 401 334 571 415 901 249" stroke="#080808" stroke-width="18" fill="none"/>
- <path d="M-18 436L130 363 240 414 401 334 571 415 901 249" stroke="#ffdb12" stroke-width="7.5" fill="none"/>
- <g fill="#101010" stroke="#ffdc1d" stroke-width="6"><circle cx="130" cy="363" r="10"/><circle cx="571" cy="415" r="10"/></g>
- <ellipse cx="401" cy="332" rx="82" ry="33" fill="#f5d000" opacity=".18"/>
- <ellipse cx="401" cy="332" rx="54" ry="21" fill="#101010" stroke="#ffdc19" stroke-width="5"/>
- <ellipse cx="401" cy="331" rx="23" ry="9" fill="#ffdc19"/>
- <use href="#REFpin" x="8" y="6" fill="#b17b00"/><use href="#REFpin" fill="url(#REFsun)"/>
- <circle cx="400" cy="144" r="68" fill="#121213"/><path d="M367 144l23 23 44-46" fill="none" stroke="#ffda12" stroke-width="16" stroke-linecap="round"/>
- </g><g stroke="none">`);
-}
-function forest(){
- const signFace=`<g transform="translate(532 0) scale(.94)">
- <path d="M-26 -4H26V440H-26Z" fill="#61746c"/><path d="M5 -4h21v444H5Z" fill="#91a49a"/>
- <path d="M-58 137a72 72 0 1 1 116 0q27 44 0 85q27 42 0 85a72 72 0 1 1-116 0q-27-43 0-85-27-42 0-85Z" fill="#032f30" transform="translate(4 5)"/>
- <path d="M-58 137a72 72 0 1 1 116 0q27 44 0 85q27 42 0 85a72 72 0 1 1-116 0q-27-43 0-85-27-42 0-85Z" fill="#12576a" stroke="#5f9d9c" stroke-width="3"/>
- <g transform="translate(-39 54)" fill="none" stroke="#f4ffff" stroke-width="4" stroke-linecap="square">
- <path d="M0 0h24v24H0zM54 0h24v24H54zM54 54h24v24H54zM0 34h19v8M33 1v12h10m0 11h-9v11H23m20 9V33h14v9h20m0-10h-8M38 57v15"/>
- <path d="M9 9h6v6H9zM63 9h6v6h-6zM63 63h6v6h-6z" fill="white"/>
- </g>
- <g transform="translate(-22 122) rotate(-10)">
- <path d="M-17-2c-2-11-10-14-22-15q1 16 14 19c4 17 23 28 43 19C35 14 31-14 13-13 3-13-3 1-14 1q9-6 8-15-12 1-11 12M-6 15q2 7-10 15 13 0 20-10" fill="#fff"/>
- <circle cx="17" cy="1" r="2" fill="#12576a"/></g>
- <g text-anchor="middle" fill="#fff" font-family="Noto,sans-serif" font-weight="700" font-size="20">
- <text y="194">하늘을 나는</text><text y="224"><tspan fill="#feec89">고래</tspan> 봤어?</text>
- <text y="254" font-size="18">QR을 찍어봐</text>
- <text y="326" font-size="15">더 똑똑한</text><text y="354" font-size="20">공원 길찾기</text>
- </g></g>`;
- const trees=Array.from({length:21},(_,i)=>{
-  const x=i*43-20,y=305-40*Math.sin(i*.48),s=.6+Math.sin(i*3.77)*.25;
-  return '<use href="#wood" transform="translate('+x+' '+y+') scale('+s+')" fill="'+(i%2?'#79c897':'#99d8a1')+'"/>';
- }).join('');
- const bloom=Array.from({length:6},(_,j)=>'<ellipse rx="5" ry="9" cy="-8" fill="#fffdf0" transform="rotate('+j*60+')"/>').join('');
- const flowers=[[493,429,.8],[527,397,1.2],[560,409,.65],[600,359,.8],[642,401,1],[706,340,.65],[721,460,1.35],[292,416,.65],[200,385,.55],[150,431,.9],[107,380,.75],[63,443,1.3]].map(([x,y,s])=>'<use href="#bloom" transform="translate('+x+' '+y+') scale('+s+')"/>').join('');
- return framing('park',`<defs>
- <linearGradient id="REFsky" x2="0" y2="1"><stop stop-color="#9fe5c1"/><stop offset=".55" stop-color="#f6ffd9"/></linearGradient>
- <linearGradient id="REFground" x2=".8" y2=".8"><stop stop-color="#98e26d"/><stop offset="1" stop-color="#2aab72"/></linearGradient>
- <g id="wood"><path d="M-7 0l4-103h5L8 0Z" fill="#12684b"/><path d="M-56-112C-57-184-23-245 4-245c31 0 60 87 56 142S-58-45-56-112Z"/><path d="M0-12v-185m-29 58 29 32 28-36M0-157l17-19" fill="none" stroke="#105138" opacity=".48" stroke-width="4"/></g>
- <g id="bloom"><path d="M0 0v42" stroke="#9ee475" stroke-width="3"/><path d="M0 32Q-22 28-21 12Q-2 14 0 32Q4 14 19 15Q17 31 0 32" fill="#8ae272"/>${bloom}<circle r="5" fill="#ffbe18"/></g>
- </defs>
- <rect width="800" height="480" fill="url(#REFsky)"/>
- <circle cx="282" cy="130" r="78" fill="#fffaad"/>
- <path d="M0 209Q178 151 317 217T800 142V390H0Z" fill="#b9ebac"/>${trees}
- <path d="M0 276Q161 218 386 272T800 239V480H0Z" fill="url(#REFground)"/>
- <path d="M302 255C619 296 130 323 373 371Q513 392 604 480H284C246 406 139 386 253 336S457 283 302 255" fill="#edf4b1"/>
- <use href="#wood" transform="translate(128 311) scale(1.02)" fill="#30ab6c"/><use href="#wood" transform="translate(212 285) scale(.71)" fill="#60c262"/>
- <use href="#wood" transform="translate(751 284) scale(1.24)" fill="#087354"/><use href="#wood" transform="translate(687 318) scale(.82)" fill="#229f69"/>
- <path d="M0 283Q147 290 227 360Q52 326 0 378M800 262Q692 261 562 330T322 353Q395 420 800 450Z" fill="#07835a"/>
- <path d="M23-18L75-3l-6 267 88-103-73 134-4 62H22L49 167Z" fill="#094a37"/>
- <g fill="#07583c"><circle r="134" cx="18" cy="47"/><circle r="95" cx="117" cy="-1"/><circle r="63" cx="196" cy="-19"/><circle r="112" cx="705" cy="-38"/><circle r="137" cx="799" cy="58"/></g>
- <g fill="none" stroke="#066343" stroke-width="4"><path d="M345 96q13-2 21 8 3-12 17-15M395 65q8-1 15 7 1-9 13-12"/></g>
- ${signFace}
- <path d="M0 325Q174 324 341 480H0M800 271Q731 325 637 367T394 416L532 480H800Z" fill="#096242"/>
- <path d="M0 386Q132 365 271 480H0M800 337Q605 376 457 480H800Z" fill="#004333"/>
- ${flowers}`);
-}
-$('.handover .guide').insertAdjacentHTML('afterbegin',places('placesStory'));
-const diagrams={
- 'busan-4':[['display','프론트엔드','화면 개발 담당'],['route','시연 준비','장소 섭외 참여'],['people','시연','서비스 시연 담당']],
- 'sub-3':[['talk','멘토 피드백','우려 사항 확인'],['display','시안 비교','기존 안과 대안 검토'],['people','팀 의견 조율','멘토 재검토 후 구현']],
- 'park-1':[['people','12명','프로젝트 팀'],['talk','7명','현장 조사 참여'],['lookup','220명','서울숲 방문객 인터뷰']],
- 'park-4':[['vote','1위','서울시 엠보팅'],['budget','6억 5천만 원','시민참여예산 반영'],['award','창의상','서울특별시장상']],
- 'press-3':[['guide','회의록 정리','논의 내용과 관련 서류'],['send','자료 전달','Word 문서 · PDF'],['display','추가 화상 회의','필요할 때 함께 확인']],
- 'art-3':[['museum','전시 작품','저작권 검토'],['people','이미지 속 인물','초상권 검토'],['guide','이용정책','검토 사항 반영']]
-};
-function diagram(id){
- const steps=diagrams[id];
- if(!steps)return '';
- const outcome=id==='park-4';
- return '<ol class="diagram'+(outcome?' outcomes':'')+'">'+steps.map(([pic,a,b])=>'<li>'+pict(pic)+'<b>'+a+'</b><small>'+b+'</small></li>').join('')+'</ol>';
-}
-function toolPanel(p){
- return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>도구를 고른 이유와 적용 범위</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title.replaceAll(' · ', ', ')+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
-}
-function guidepost(p){
- const [quote,description]=p.story[1][1].split('” ');
- return '<section class="guidepost" aria-label="서울숲 현장 기록"><figure>'+previewButton(p,3,shot(p,3,p.photos[3]))+'<figcaption>'+p.photos[3]+'</figcaption></figure><div><blockquote>'+quote+'”</blockquote><p>'+description+'</p></div></section>';
-}
-function detailsList([title,...rows]){
- return '<figure class="criteria"><figcaption>'+title+'</figcaption><dl>'+rows.map(([label,detail])=>'<dt>'+label.replace(' · ','<br class="criterion-break"><i class="criterion-sep"> · </i>')+'</dt><dd>'+detail+'</dd>').join('')+'</dl></figure>';
-}
-function channelRecord(rows){
- return '<figure class="team-log"><figcaption>'+pict('talk')+'<b>애낌 팀 채널</b><small>운영 방식 재구성</small></figcaption><ol>'+
-  rows.map(([pic,title,who,detail])=>'<li>'+pict(pic)+'<div><h5>'+title+'</h5><em>'+who+'</em><p>'+detail+'</p></div></li>').join('')+
-  '</ol><div class="transfer">Notion 회고 작성 '+icon('arrow')+' Mattermost 팀 채널에 자동 공유</div></figure>';
-}
-function timedComparison(){
- return '<figure class="timing"><figcaption>첫 추천까지 걸린 시간 <small>팀 측정 결과</small></figcaption><dl><dt>외부 서버</dt><dd><i></i><b>약 60초</b></dd><dt>기기 내 분석</dt><dd><i></i><b>약 24초</b></dd></dl><small>분석 모델과 처리 시간은 팀 성과입니다. 기획과 프론트엔드에서는 분석 결과를 어떤 순서로 보여 줄지 정하고 화면에 구현했습니다.</small></figure>';
-}
-function caseContent(p,j,id){
- if(id==='park-2')return guidepost(p);
- const item=p.sections[j];
- const body=item.body.map(t=>'<p>'+t+'</p>').join('');
- const table=item.rows?detailsList(item.rows):item.channel?channelRecord(item.channel):'';
- const next=item.next?'<a class="related-record" href="#'+item.next[0]+'"><div><small>'+item.next[1]+'</small><b>'+item.next[2]+'</b></div>'+icon('arrow')+'</a>':'';
- const note=item.aside?'<aside class="takeaway"><b>'+item.aside[0]+'</b><p>'+item.aside[1]+'</p></aside>':'';
- const media=id==='sub-2'?photos(p):'';
- return body+media+table+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+next;
-}
-function narrative(p){
- const order=p.order||p.story.map((_,n)=>n+1);
- const link=(id,n,label)=>'<a href="#'+id+'"><span>'+num(n)+'</span>'+label+'</a>';
- const index='<aside class="story-nav"><h3>프로젝트 기록</h3>'+order.map((j,n)=>link(p.key+'-'+j,n+1,p.story[j-1][0])).join('')+link(p.key+'-tools',order.length+1,'도구와 선택 이유')+'</aside>';
- const rows=order.map((j,n)=>{
-   const id=p.key+'-'+j;
-   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+(id==='park-4'?caseContent(p,j,id)+diagram(id):diagram(id)+caseContent(p,j,id))+'</section>';
- }).join('');
- return {index,rows};
-}
-
-const checks=[
- ['정상','연결됨','가능','변화 없음','앱과 데이터베이스가 모두 정상입니다. 이 시점의 상태를 다음 점검과 비교합니다.'],
- ['연결 중단','연결 끊김','불가','장애 발생 알림','앱은 실행 중이지만 데이터베이스 연결이 끊겨 요청을 처리할 수 없습니다. 이때 장애 알림을 보냅니다.'],
- ['장애 지속','연결 끊김','불가','추가 알림 없음','직전 점검과 같은 상태입니다. 이번 점검도 기록하되 같은 장애에 대한 알림을 반복하지 않습니다.'],
- ['복구','연결됨','가능','복구 알림','연결이 돌아와 요청을 다시 받을 수 있습니다. 장애 발생과 별개로 복구 시점을 알립니다.']
-];
-function simulation(){
- return '<section class="sim" id="ops-demo" tabindex="-1"><h4>데이터베이스 연결이 끊긴다면?</h4><small>점검 시점별 상태와 알림 예시</small><div role="group" aria-label="점검 단계">'+checks.map(([s],i)=>'<button type="button" aria-pressed="'+(i===1)+'">'+num(i+1)+' '+s+'</button>').join('')+'</div><div class="sim-live" aria-live="polite" aria-atomic="true"></div></section>';
-}
-function setCheck(i){
- const [,db,ready,event,reason]=checks[i];
- document.querySelectorAll('.sim button').forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
- $('.sim-live').innerHTML='<dl>'+[['앱','실행 중'],['DB',db],['요청 처리',ready],['알림',event]].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p>'+reason+'</p>';
-}
-const order=[0,2,5,1,4,3,6,7];
-const names=['SSAFY 필드트립','카카오 지도','부산이음길','애낌','서울숲 길찾기','울림 17기','Ops-Monitor','ARNNECT'];
-const captions=[
- '정산에 필요한 영수증과 참여 기록을 먼저 정리했습니다. 교육생이 현장을 떠나기 전에 챙길 수 있도록 캠퍼스별 안내 시점을 맞췄습니다.',
- '월평균 250건 이상을 검수하며 반복 오류를 11가지로 나눠 확인 순서를 문서로 남겼습니다.',
- '마감 3주 전 팀이 6명에서 7명으로 늘었습니다. 작업 순서와 역할을 다시 정하고, 팀원들과 직접 걸으며 음성 안내와 경로를 검증했습니다.',
- '요금 비교부터 신청까지 한 흐름으로 연결했습니다. 팀에서는 필요한 공지를 직접 고르고, 팀원과 함께 회고 공유를 자동화했습니다.',
- '고래 안내판 위에 노란 화살표를 달아 발밑의 꽃을 가리켰습니다. AR 포토존에서는 사진을 찍는 동안 공원 예절을 자연스럽게 접하도록 했습니다.',
- '취재가 어려워진 시기에 같은 날 참여할 수 있는 단원 2~3명이 함께 쓰는 공동 기사를 제안했습니다.',
- '앱은 켜져 있어도 DB가 끊기면 요청을 처리할 수 없습니다. 두 상태를 나눠 점검하고, 같은 장애가 계속되면 알림을 반복하지 않도록 했습니다.',
- '3D 전시장을 걷다가 그림 한 점을 선택하면 그 작가의 미술관이 열립니다. 관람객에게는 취향을 찾는 공간이자 예술인에게는 3D 포트폴리오입니다.'
-];
-const contributions=[
- ['교육 운영 · 필드트립 주 담당자','5개 캠퍼스 공통 가이드 배포'],
- ['장소 데이터 운영 지원','신규 담당자 인수인계 1주 → 3일'],
- ['팀장 · PM · 안드로이드 개발','일정 내 완료 · 13일간 팀 테스트 200회 이상'],
- ['서비스 기획 · 프론트엔드 개발','SSAFY Best Member · 팀 우수상(캠퍼스 3위)'],
- ['제안자 · 프로젝트 리더','엠보팅 1위, 시민참여예산 6억 5천만 원 반영'],
- ['기자단 기장 · 공동 취재','23명 일정 조율 · 차기 기수 선발 면접관'],
- ['개인 개발 · 운영 자동화','테스트 함수 48개 · 자동 빌드 검증'],
- ['UX/UI 설계 · 팀 발표','초상권과 저작권을 고려한 이용정책']
-];
-const num=n=>String(n).padStart(2,'0');
-const filters=[...document.querySelectorAll('.filters button')];
-const main=$('#main'), reader=$('#reader'), tiles=$('#tiles');
-const pages=[...main.children].filter(el=>el!==reader);
-const appTitle=document.title;
-let category=0,selected=-1;
-const shot=screenShot;
-function artwork(p){
-  switch(p.key){
-    case 'trip':return '<div class="trip-type">Field <em>Trip</em></div><div class="orbit"></div><div class="stamp">SSAFY　/　포트폴리오용 재구성</div>';
-    case 'sub':return detective(p);
-    case 'busan':return shot(p,0)+shot(p,1);
-    case 'map':return places('placesTile');
-    case 'park':return forest();
-  case 'press':return reporter('reportTile');
-    case 'ops':return '<svg viewBox="0 0 500 160"><path d="M-2 86h139l18-29 21 29h32l22-73 38 130 27-57h32l12-21 13 21h150"/></svg><b>Ops-Monitor</b>';
-    case 'art':return shot(p,0);
-  }
-}
-function cover(p){return '<div class="artwork art-'+p.key+'" aria-hidden="true">'+artwork(p)+'</div>'}
-function processLine(key){
- const paths={
-  gallery:'M3 5h18v14H3zM3 16l5-5 5 5 3-3 5 5M17 9a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
-  cursor:'M8 7l3 14 3-5 5 4 2-2-5-5 5-2zM4 3l1 2M2 9h2m6-7v2',
-  museum:'M2 9l10-6 10 6H2zM5 11v7m5-7v7m4-7v7m5-7v7M3 21h18',
-  date:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16M9 15l2 2 4-4',
-  photo:'M3 7h5l2-3h4l2 3h5v13H3zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',
-  receipt:'M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21zM9 7h6M9 11h6M9 15h3',
-  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6M7 10h6',
-  doc:'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h6',
-  check:'M3 5h18v12H3zM8 21h8m-4 0v-4M9 11l2 2 4-4',
-  chat:'M3 4h18v13H11l-5 4v-4H3zM7 9h10M7 12h6',
-  pen:'M4 20l1-5L17 3l4 4L9 19zM14 6l4 4M13 20h8',
-  server:'M3 4h18v6H3zM3 14h18v6H3zM7 7h1m-1 10h1',
-  pulse:'M2 12h5l3-8 4 16 3-8h5',
-  send:'m3 10 18-7-7 18-3-8zM11 13 21 3',
-  layout:'M3 4h18v16H3zM3 9h18M10 9v11',
-  policy:'M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5zM8 12l3 3 5-6',
-  show:'M2 4h20M4 4v12h16V4M12 16v5m-4 0 4-3 4 3M8 12l3-3 2 2 3-3'
- };
- const series={
-  trip:[['date','출발 전','일정과 방문지 취합'],['photo','현장 활동','포토스탬프 인증'],['receipt','활동비 정산','보고서와 영수증 대조']],
-  map:[['search','월 250건 이상','장소 정보 검수'],['doc','오류 11가지','유형별 확인 순서'],['check','개발 서버','수정 결과 확인']],
-  press:[['chat','참여 가능일','개별 요청 확인'],['date','23명 일정표','취재와 제출일 조율'],['pen','공동 기사','2~3인 단위 취재']],
-  ops:[['server','실행 환경','Docker Compose'],['pulse','상태 점검','Health Check'],['send','결과 전송','Webhook']],
-  art:[['gallery','전시장 걷기','그림으로 취향 찾기'],['cursor','작품 선택','마음에 드는 한 점'],['museum','작가의 미술관','3D 포트폴리오 감상']]
- };
- return '<ol class="process-line">'+series[key].map(([pic,title,desc])=>'<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[pic]+'"/></svg><b>'+title+'</b><span>'+desc+'</span></li>').join('')+'</ol>';
-}// Project introductions, artwork and in-page navigation.
-const editions={
- trip:['SSAFY 필드트립','다섯 캠퍼스가 함께 쓰는 현장 가이드','교육 운영','전국 5개 캠퍼스','공통 가이드 작성 · 현장 운영 · 정산 확인'],
- map:['카카오 지도','새 담당자를 위한 장소 검수 가이드','데이터 운영','1주 → 3일','신규 담당자 인수인계 기간 단축'],
- busan:['부산이음길','출발 전에 확인하는 길의 경사와 목적지','자율 프로젝트','SSAFY Best Member','자율 프로젝트 개인 수상 · 역할 재조정 후 일정 내 완료'],
- sub:['애낌','매달 사라지는 구독료의 행방을 찾아서','특화프로젝트','SSAFY Best Member','특화프로젝트 개인 수상 · 팀 우수상(캠퍼스 3위)'],
- park:['서울숲 길찾기','하늘을 나는 고래, 발밑에서 자라는 꽃','공공 서비스 디자인','서울특별시장상 창의상','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
- press:['울림 17기','23명의 일정에서 함께 취재할 날을 찾다','기자단 운영','공동 기사 마감 준수','2~3인 공동 취재 · 차기 기수 선발 면접관'],
- ops:['Ops-Monitor','장애가 시작된 순간부터 복구까지','운영 자동화','테스트 함수 48개','장애 감지 · 복구 · 리포트 저장 등 검증 항목 작성'],
- art:['ARNNECT','누가 그렸는지 몰라도 마음이 가는 그림','UX/UI 설계','작가별 3D 미술관','신진 예술인의 작품을 모은 포트폴리오']
-};
-function handset(p){
- return '<span class="shell" aria-hidden="true"><span class="glass">'+screenShot(p,0)+screenShot(p,1)+'</span></span>';
-}
-function detective(p){
- return '<span class="detective"><span>'+shot(p,2)+'</span><i class="token" aria-hidden="true">₩</i><i class="token" aria-hidden="true">₩</i></span>';
-}
-function previewButton(p,i,body){
- return '<button class="asset-preview" data-index="'+i+'" aria-label="'+p.photos[i]+' 확대">'+body+'<span class="asset-zoom">'+icon('expand')+'</span></button>';
-}
-function illustration(p){
- switch(p.key){
-  case 'trip':return '<div class="file-art">'+$('.documents .bundle').outerHTML+'</div>';
-  case 'map':return places('placesHero');
-  case 'busan':return '<span class="route-line" aria-hidden="true"></span>'+
-  '<button type="button" class="second-phone" aria-label="부산이음길 화면 전환"><span class="shell"><span class="glass">'+shot(p,1)+shot(p,0)+'</span></span></button>'+
-  '<button type="button" class="switch-screen" aria-label="다음 부산이음길 화면 보기">'+handset(p)+'</button>'+
-  '<div class="demo-bar" role="group" aria-label="부산이음길 화면 미리보기"><button class="demo-step" aria-pressed="true">이용 유형</button><button class="demo-step" aria-pressed="false">음성 입력</button><button class="demo-play" aria-label="화면 전환 일시 정지"></button><button class="demo-zoom" aria-label="현재 화면 확대">'+icon('expand')+'</button></div>';
-  case 'sub':return previewButton(p,2,detective(p));
-  case 'park':return previewButton(p,0,'<div class="park-print"><b>Seoul Forest</b>'+shot(p,0)+'<span>서울디자인거버넌스 <i>2022</i></span></div>');
-  case 'press':return reporter('reportHero');
-  case 'ops':return '<div class="monitor"><div><i></i><i></i><i></i>Ops-Monitor</div><svg viewBox="0 0 440 124"><path d="M0 58h83l16-21 19 21h47l15-43 30 96 19-53h32l17-12 7 12h52l14-36 17 58 13-22h59"/></svg><span>Health Check　→　Webhook</span></div><div class="tests"><b>48</b> Tests</div>';
-  case 'art':return previewButton(p,0,shot(p,0))+'<a class="enter-room" href="#art-room" aria-label="아넥트 작품 선택 체험으로 이동">Enter</a>';
- }
-}
-function detailView(p,i){
- const [name,tagline,kind,outcome,caption]=editions[p.key];
- const lead=p.lead;
- const period=p.when.includes('프로젝트')?p.when:p.key==='trip'?'2026.09 – 재직 중':p.when;
- const poster='<div class="poster"><div class="wrap poster-inner"><div class="poster-text"><div class="pretitle">'+kind+'<i></i>'+p.name.split(' · ')[0]+'</div><h2 tabindex="-1">'+name+'</h2><h3>'+tagline+'</h3><p>'+lead+'</p></div>'+
- '<div class="visual" '+(p.key==='busan'?'data-view="0"':['sub','art','park'].includes(p.key)?'':'aria-hidden="true"')+'>'+illustration(p)+'</div></div></div>';
- const facts='<dl class="facts"><div><dt>'+(p.when.includes('프로젝트')?'구성':'기간')+'</dt><dd>'+period.replace(' / ','<br>')+'</dd></div><div><dt>맡은 일</dt><dd>'+p.role.replace(' · ','<br class="fact-break"><i class="fact-sep"> · </i>')+'</dd></div><div><dt>결과</dt><dd><strong>'+outcome+'</strong><span>'+caption.replace(' · ','<br class="fact-break"><i class="fact-sep"> · </i>')+'</span></dd></div></dl>';
- const {index,rows}=narrative(p);
- const choices=toolPanel(p);
- const media=p.key==='sub'?'':p.key==='art'?galleryRoom():p.key==='ops'?simulation():p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos&&p.key!=='art'?photos(p):processLine(p.key);
- return '<div class="reading">'+poster+'<div class="wrap article-wrap">'+facts+'<div class="story-grid">'+index+'<div class="story-body">'+media+rows+choices+'</div></div></div></div>';
-}
-order.forEach((i,pos)=>{
- const p=projects[i];
- const tile=document.createElement('a');tile.className='tile';tile.href='#'+p.key;
- tile.dataset.index=i;
- tile.innerHTML=cover(p)+'<span class="work-meta">'+contributions[i][0]+'</span><div class="caption"><h3>'+names[i]+'</h3>'+icon('arrow','out')+'</div><p>'+captions[i]+'</p><div class="summary-line">'+contributions[i][1]+'</div>';
- tiles.append(tile);
-});
-projects.forEach((p,i)=>{
-
- const card=document.createElement('article');
- card.id=p.key;card.className='case';card.hidden=true;
- card.innerHTML=detailView(p,i)+
- '<div class="paper"><small>'+p.name+'</small><h3>'+p.title+'</h3><p>'+p.when+' · '+p.role+'</p><strong>'+p.result+'</strong>'+story(p)+photos(p,true)+'</div>';
- cards.append(card);
- card.querySelectorAll('.gallery button,.asset-preview').forEach(btn=>btn.onclick=()=>{active=p;showPhoto(Number(btn.dataset.index))});
-});
-document.querySelectorAll('.sim button').forEach((b,i)=>b.onclick=()=>setCheck(i));
-setCheck(1);
-initDesk();
-$('#paper-index').innerHTML='<h2>프로젝트</h2><ol>'+projects.map((p,i)=>'<li><b>'+num(i+1)+'</b><a href="#'+p.key+'">'+names[i]+'</a><div>'+p.title+'</div></li>').join('')+'</ol>';
-$('#decisions').innerHTML='<h2>업무별 도구 선택과 활용</h2>'+projects.map((p,i)=>'<section><h3>'+names[i]+'</h3><h4>'+p.tools[i===3?1:0][1]+'</h4><p>'+p.tools[i===3?1:0][2]+' '+p.tools[i===3?1:0][3]+'</p></section>').join('');
-function subset(){
- return (window.portfolioReads?.rank(order)||order).filter(i=>!category||projects[i].category===filters[category].textContent);
-}
-function filter(i){
- category=i;
- tiles.classList.toggle('filtered',i!==0);tiles.classList.toggle('pair',i===3);
- const allowed=subset();
- filters.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
- for(const el of tiles.children)el.hidden=!allowed.includes(+el.dataset.index);
- $('#count').textContent=num(allowed.length);
- $('#total').textContent=filters[i].textContent+' 프로젝트 '+allowed.length+'개';
-}
-filters.forEach((btn,i)=>btn.onclick=()=>filter(i));
-const scope=document.querySelectorAll('.scope button');
-scope.forEach((btn,i)=>btn.onclick=()=>{
- scope.forEach(b=>b.setAttribute('aria-pressed',b===btn));
- document.querySelectorAll('.history li:not([data-job])').forEach(el=>el.hidden=i===1);
-});
-function route(hash,restore){
- const dest=document.getElementById(hash.slice(1))||$('#intro');
- const key=dest.closest('.case')?.id;
- selected=projects.findIndex(p=>p.key===key);
- const inner=selected!==-1;
- document.body.classList.toggle('in-case',inner);
- reader.hidden=!inner;
- pages.forEach(page=>page.hidden=inner);
- for(const item of cards.children)item.hidden=item.id!==key;
- let target=dest;
- if(inner){
-  reader.dataset.key=key;
-  if(key==='art'&&!$('#art-room canvas'))displayStudies();
-  if(!subset().includes(selected))filter(0);
-  const list=subset(),n=list.indexOf(selected);
-  $('#position').textContent=num(n+1)+' / '+num(list.length);
-  for (const step of [-1,1]){
-   const a=$(step===1?'#nextCase':'#prevCase'),j=list[(n+step+list.length)%list.length];
-   a.href='#'+projects[j].key;
-   a.dataset.project=projects[j].key;
-   const title='<span><small>'+(step===1?'다음 프로젝트':'이전 프로젝트')+'</small>'+names[j]+'<em>'+editions[projects[j].key][1]+'</em></span>';
-   a.innerHTML=step===1?title+icon('arrow'):icon('arrow','left')+title;
-  }
-  document.title=names[selected]+' — 김지윤';
-  if(dest.id===key)target=reader;
-  (target===reader?dest.querySelector('h2'):dest).focus({preventScroll:true});
- }else{
-  document.title=appTitle;
- }
- toggleMenu(false);
- if(restore?.scroll!=null){
-  window.scrollTo(0,restore.scroll);
-  if(restore.tile)tiles.querySelector('[href="'+restore.tile+'"]')?.focus({preventScroll:true});
- }else if(target===reader||target.id==='intro'||target===main)window.scrollTo(0,0);
- else target.scrollIntoView({block:'start'});
- window.dispatchEvent(new CustomEvent('portfolio:navigate',{detail:{project:key||null,target:dest.id,restoring:restore?.scroll!=null}}));
-}
-history.scrollRestoration='manual';
-document.addEventListener('click',e=>{
- const link=e.target.closest('a[href^="#"]');
- if(!link||e.ctrlKey||e.shiftKey||e.metaKey||e.altKey||e.defaultPrevented)return;
- e.preventDefault();
- const hash=link.hash;
- if(hash!==location.hash){
-  history.replaceState({scroll:scrollY,category,tile:link.classList.contains('tile')?hash:null},'',location.href);
-  history.pushState({category},'',hash);
- }
- route(hash);
-});
-window.addEventListener('popstate',e=>{if(zoom.open)zoom.close();filter(e.state?.category||0);route(location.hash,e.state)});
-
-let startX;
-zoom.addEventListener('touchstart',e=>{startX=e.touches.length===1?e.touches[0].clientX:null},{passive:true});
-zoom.addEventListener('touchend',e=>{
- if(startX==null)return;
- const dx=e.changedTouches[0].clientX-startX;
- if(Math.abs(dx)>50)showPhoto(photoIndex+(dx<0?1:-1));
- startX=null;
-},{passive:true});
-const bar=$('header');
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141518">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="한 사람씩 이야기를 듣고, 각자가 잘할 수 있는 역할을 함께 찾습니다. 김지윤의 교육 운영과 서비스 기획 경험을 소개합니다.">
+<title>김지윤 — Flow maker</title>
+<meta property="og:title" content="김지윤 | 교육 운영과 서비스 기획">
+<meta property="og:type" content="website">
+<meta property="og:description" content="한 사람씩 이야기를 듣고, 각자가 잘할 수 있는 역할을 함께 찾습니다.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css?v=22">
+<script src="projects.js?v=21" defer></script>
+<script src="site.js?v=22" defer></script>
+<script src="experience.js?v=22" defer></script>
+</head>
+<body id="top">
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+<symbol id="print" viewBox="0 0 24 24"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6M10 7v6M7 10h6"/></symbol>
+</svg>
+<a class="skip" href="#main">본문으로 이동</a>
 
 
-function showPhoto(i) {
-  const count=active.photos.length;
-  photoIndex=(i+count)%count;
-  const alt=active.photos[photoIndex];
-  $('#enlarged').className=active.key==='busan'?'device'+(photoIndex?' voice':''):'';
-  $('#enlarged').classList.toggle('hamster-photo',active.key==='sub' && photoIndex===2);
-  $('#zoom img').src = source(active,photoIndex);
-  $('#zoom img').alt = alt;
-  $('#caption').textContent = alt+'　'+(photoIndex+1)+' / '+count;
-  zoom.querySelectorAll('.prev,.next').forEach(el=>el.hidden=count<2);
-  if(!zoom.open) zoom.showModal();
-}
-$('#zoom .prev').onclick = () => showPhoto(photoIndex-1);
-$('#zoom .next').onclick = () => showPhoto(photoIndex+1);
-zoom.onkeydown = e=>{
-  if (e.key==='ArrowRight') showPhoto(photoIndex+1);
-  if (e.key==='ArrowLeft') showPhoto(photoIndex-1);
-};
-[zoom].forEach(d=>{
-  d.querySelector('.round').onclick = ()=>d.close();
-  d.addEventListener('click',e=>{
-    if (e.target !== d) return;
-    const r=d.getBoundingClientRect();
-    if (d===zoom || e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) d.close();
-  });
-});
+<header><div class="wrap bar">
+<a class="logo" href="#intro" aria-label="김지윤 소개">Jiyoon Kim</a>
+<nav id="nav" aria-label="주요 메뉴"><a href="#approach">일하는 방식</a><a href="#work">프로젝트</a><a href="#career">경력</a><a href="#awards">이력과 수상</a></nav>
+<button id="save"><svg><use href="#print"/></svg> 인쇄 / PDF</button>
+<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="메뉴 열기"><span></span><span></span></button>
+</div></header>
+<main id="main">
+<section id="intro" data-scene="0" aria-label="김지윤 포트폴리오 하이라이트" aria-roledescription="슬라이드 쇼">
+<div class="glow"></div><div class="beam"></div><canvas id="dust" aria-hidden="true"></canvas>
+<div class="wrap stage">
+<div class="copy">
+<div class="kicker"><b id="tag">김지윤　/　교육 운영 · 서비스 기획 · 업무 개선</b></div>
+<div aria-live="polite" aria-atomic="true" id="pitch"></div>
+<div class="hero-results" aria-label="대표 실무 및 활동 성과">
+<a href="#trip"><strong>5개 캠퍼스</strong><span>멀티캠퍼스 · 운영 조율</span></a>
+<a href="#map"><strong>1주 → 3일</strong><span>카카오 지도 · 인수인계</span></a>
+<a href="#press"><strong>23명</strong><span>문체부 기자단 · 활동 운영</span></a>
+</div>
+<div class="hero-actions"><a class="play" id="explore" href="#work">대표 프로젝트 보기 <svg><use href="#arrow"/></svg></a><a class="career-link" href="#career">경력 보기 <svg><use href="#arrow"/></svg></a></div>
+</div>
+<div class="stage-art">
+<div class="tracks"><i></i><i></i><i></i></div>
+<div class="still" role="group" aria-label="대표 프로젝트">
+<a class="staff-pass" href="#trip" aria-label="SSAFY 필드트립 운영 사례 보기">
+<span class="face" aria-hidden="true">
+<span class="pass-meta"><b>SSAFY</b><em>5개 캠퍼스 공동 운영</em></span>
+<svg class="pass-wave" viewBox="0 0 530 300"><path d="M-10 178 C 131 238 203 356 326 159 S 510 75 565 32 M-10 180 C 131 234 203 352 326 157 S 510 81 565 37 M-10 182 C 131 230 203 348 326 155 S 510 87 565 42 M-10 184 C 131 226 203 344 326 153 S 510 93 565 47 M-10 186 C 131 222 203 340 326 151 S 510 99 565 52 M-10 188 C 131 218 203 336 326 149 S 510 105 565 57 M-10 190 C 131 214 203 332 326 147 S 510 111 565 62 M-10 192 C 131 210 203 328 326 145 S 510 117 565 67 M-10 194 C 131 206 203 324 326 143 S 510 123 565 72 M-10 196 C 131 202 203 320 326 141 S 510 129 565 77 M-10 198 C 131 198 203 316 326 139 S 510 135 565 82 M-10 200 C 131 194 203 312 326 137 S 510 141 565 87 M-10 202 C 131 190 203 308 326 135 S 510 147 565 92 M-10 204 C 131 186 203 304 326 133 S 510 153 565 97 M-10 206 C 131 182 203 300 326 131 S 510 159 565 102 M-10 208 C 131 178 203 296 326 129 S 510 165 565 107 M-10 210 C 131 174 203 292 326 127 S 510 171 565 112 M-10 212 C 131 170 203 288 326 125 S 510 177 565 117 M-10 214 C 131 166 203 284 326 123 S 510 183 565 122 M-10 216 C 131 162 203 280 326 121 S 510 189 565 127 M-10 218 C 131 158 203 276 326 119 S 510 195 565 132 M-10 220 C 131 154 203 272 326 117 S 510 201 565 137 M-10 222 C 131 150 203 268 326 115 S 510 207 565 142 M-10 224 C 131 146 203 264 326 113 S 510 213 565 147 M-10 226 C 131 142 203 260 326 111 S 510 219 565 152 M-10 228 C 131 138 203 256 326 109 S 510 225 565 157 M-10 230 C 131 134 203 252 326 107 S 510 231 565 162 M-10 232 C 131 130 203 248 326 105 S 510 237 565 167 M-10 234 C 131 126 203 244 326 103 S 510 243 565 172 M-10 236 C 131 122 203 240 326 101 S 510 249 565 177 M-10 238 C 131 118 203 236 326 99 S 510 255 565 182 M-10 240 C 131 114 203 232 326 97 S 510 261 565 187 M-10 242 C 131 110 203 228 326 95 S 510 267 565 192 M-10 244 C 131 106 203 224 326 93 S 510 273 565 197 M-10 246 C 131 102 203 220 326 91 S 510 279 565 202 M-10 248 C 131 98 203 216 326 89 S 510 285 565 207 M-10 250 C 131 94 203 212 326 87 S 510 291 565 212 M-10 252 C 131 90 203 208 326 85 S 510 297 565 217 M-10 254 C 131 86 203 204 326 83 S 510 303 565 222 M-10 256 C 131 82 203 200 326 81 S 510 309 565 227 M-10 258 C 131 78 203 196 326 79 S 510 315 565 232 M-10 260 C 131 74 203 192 326 77 S 510 321 565 237 M-10 262 C 131 70 203 188 326 75 S 510 327 565 242 M-10 264 C 131 66 203 184 326 73 S 510 333 565 247"/></svg>
+<span class="pass-title">Field <i>Trip</i></span>
+<span class="pass-role">STAFF</span>
+<span class="pass-band"><span><b>김지윤</b><small>포트폴리오용 재구성</small></span></span>
+</span></a>
+<a class="phone" href="#sub" aria-label="구독 관리 앱 애낌 보기"><img src="assets/sub2.webp" width="436" height="867" alt="애낌 구독료 비교 화면"></a>
+<a class="photo" href="#park" aria-label="서울숲 길찾기 프로젝트 보기">
+<img src="assets/park1.png" width="1717" height="847" alt="서울숲 방문 목적별 코스 선택 화면">
+<span>Seoul Forest <small>2022</small></span>
+<svg viewBox="0 0 40 90" aria-hidden="true"><path id="wire" d="M30 29v39a12 12 0 0 1-24 0V15a9 9 0 0 1 18 0v48a5.5 5.5 0 0 1-11 0V29"/><use href="#wire" x="-1" y="-1"/></svg></a>
+</div>
+</div>
+</div>
+<div class="deck wrap">
+<div class="switches"><button id="prev" aria-label="이전 장면"><svg class="left"><use href="#arrow"/></svg></button><button id="next" aria-label="다음 장면"><svg><use href="#arrow"/></svg></button></div>
+<div class="tracks-nav" role="group" aria-label="대표 장면 선택">
+<button aria-pressed="true"><span>01</span>소개</button><button aria-pressed="false"><span>02</span>필드트립</button><button aria-pressed="false"><span>03</span>애낌</button><button aria-pressed="false"><span>04</span>서울숲</button>
+</div>
+<button id="motion" aria-label="움직임 일시 정지"><svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg></button>
+</div>
+</section>
 
+<section id="choices" aria-labelledby="choices-title">
+<div class="wrap choice-wrap">
+<div class="choice-intro"><span class="eyebrow">선택의 기록</span><h2 id="choices-title">한 번 더 살핀 곳에,<br>다음 단서가 있었습니다.</h2><p>비어 있는 주소, 겹치지 않는 일정, 흩어진 공지.<br>장면을 고르면 그때의 판단을 따라갈 수 있습니다.</p><a id="resume-story" hidden></a></div>
+<div class="choice-console">
+<div class="choice-tabs" role="tablist" aria-label="선택의 기록">
+<button type="button" role="tab" id="choice-tab-0" aria-selected="true" aria-controls="choice-panel" tabindex="0"><span>01</span> 사라진 가게</button>
+<button type="button" role="tab" id="choice-tab-1" aria-selected="false" aria-controls="choice-panel" tabindex="-1"><span>02</span> 23명의 취재일</button>
+<button type="button" role="tab" id="choice-tab-2" aria-selected="false" aria-controls="choice-panel" tabindex="-1"><span>03</span> 흩어진 팀 공지</button>
+</div>
+<div id="choice-panel" role="tabpanel" aria-labelledby="choice-tab-0" tabindex="0"></div>
+<p class="choice-hint"><span aria-hidden="true">↓</span> 스크롤로 다음 장면을 만나 보세요.</p>
+</div>
+</div>
+</section>
+<section id="approach" aria-labelledby="how">
+<div class="wrap block">
+<div class="lead">
+<div>
+<h2 id="how">일하는 방식</h2>
+<p>다음 사람이<br><em>헤매지 않도록.</em></p>
+</div>
+<div class="lead-copy">
+<p>처음 맡은 일에서 어디가 막힐지 생각합니다. 현장에 가는 교육생에게는 출발 전 준비 목록을, 검수를 시작하는 동료에게는 실제 사례와 판단 근거를 담은 가이드를 건넸습니다.</p>
+<a href="#work">프로젝트 8개 바로 보기 <svg><use href="#arrow"/></svg></a>
+</div>
+</div>
+<div class="feature" data-current="0">
+<div class="showcase">
+<div class="spread" aria-hidden="true">
+<div aria-hidden="true" class="plate documents">
+<div class="bundle">
+<div class="backfold"></div>
+<div class="schedule"><b>필드트립 운영 가이드</b><span>SSAFY</span><hr>방문지 &nbsp; / &nbsp; 일정 &nbsp; / &nbsp; 활동 기준</div>
+<div class="folder"><small>SSAFY　/　05 CAMPUSES</small><strong>Field <i>Trip</i></strong><span>포트폴리오용 재구성</span></div>
+<div class="receipt"><b>활동비 정산</b><span>결과보고서</span><span>영수증</span><div></div><i></i></div>
+<svg class="clip" viewBox="0 0 40 90"><use href="#wire" stroke="#2a3b38" x="1" y="2"/><use href="#wire" stroke="#dddcd0"/><use href="#wire" stroke="white" stroke-width="1" x="-1"/></svg>
+</div>
+</div>
+<div aria-hidden="true" class="plate handover">
+<div class="guide">
 
-const intro=$('#intro'),stage=$('.stage-art'),pitch=$('#pitch'),jump=$('#explore');
-const slides=[
- ['김지윤　/　교육 운영 · 서비스 기획','<em>Flow</em><span>maker<i>.</i></span>','한 사람씩 이야기를 듣고,<br>각자가 잘할 수 있는 역할을 함께 찾습니다.','선택의 기록 보기','choices'],
- ['SSAFY　/　교육 운영','다섯 곳의 일정,<br><em>하나의 기준.</em>','캠퍼스마다 다른 방문 일정을 모아<br>출발 전 안내부터 현장 인증, 정산까지 조율했습니다.','필드트립 보기','trip'],
- ['애낌　/　기획 · 프론트엔드','매달 내는 구독료,<br><em>얼마나 아낄까?</em>','기존 요금과 혜택을 적용한 요금을 나란히 놓고<br>조건을 확인한 자리에서 바로 신청할 수 있게 했습니다.','애낌 보기','sub'],
- ['서울숲　/　프로젝트 리더','서울숲에서<br><em>고래를 만나다.</em>','고래를 따라 도착한 포토존에서<br>발밑의 작은 꽃을 지키는 이야기를 전했습니다.','서울숲 보기','park']
-];
-let scene=0,elapsed=0;
-const sceneButtons=[...document.querySelectorAll('.tracks-nav button')];
-const still=$('.still'), props=[...still.children];
-function present(s){
- scene=(s+slides.length)%slides.length;
- elapsed=0;
- const [tag,title,text,cta,key]=slides[scene];
- intro.dataset.scene=scene;
- $('#tag').textContent=tag;
- pitch.innerHTML='<h1>'+title+'</h1><p>'+text+'</p>';
- jump.href='#'+key;jump.firstChild.textContent=cta+' ';
- sceneButtons.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===scene));
- props.forEach((prop,i)=>{prop.inert=scene!==0&&scene!==i+1});
-}
-present(0);
-sceneButtons.forEach((btn,i)=>btn.onclick=()=>present(i));
-$('#prev').onclick=()=>present(scene-1);
-$('#next').onclick=()=>present(scene+1);
-document.addEventListener('keydown',event=>{
- if(zoom.open||intro.hidden||intro.getBoundingClientRect().bottom<innerHeight*.4||event.altKey||event.ctrlKey||event.metaKey)return;
- if(event.key==='ArrowRight')present(scene+1);
- if(event.key==='ArrowLeft')present(scene-1);
-});
-let swipe;
-intro.addEventListener('touchstart',e=>{swipe=e.touches.length===1?e.touches[0]:null},{passive:true});
-intro.addEventListener('touchend',e=>{
- if(!swipe)return;
- const dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;
- if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6)present(scene+(dx<0?1:-1));
- swipe=null;
-},{passive:true});
-const motion=$('#motion'),canvas=$('#dust'),ctx=canvas.getContext('2d');
-const reduced=matchMedia('(prefers-reduced-motion:reduce)');
-let paused=reduced.matches,inView=true,frame=0,lastTime=0,t=0,tx=0,ty=0,x=0,y=0;
-let points=Array.from({length:95},(_,i)=>[Math.random(),Math.random(),.35+Math.random()*1.1,Math.random()*6.28]);
-function size(){
- const {width,height}=intro.getBoundingClientRect();
- if(!width)return;
- const d=Math.min(2,window.devicePixelRatio||1);
- canvas.width=width*d;canvas.height=height*d;
- ctx.setTransform(d,0,0,d,0,0);
- draw(width,height);
-}
-function draw(w,h){
- ctx.clearRect(0,0,w,h);
- ctx.fillStyle='#f3ffcb';
- for(const [a,b,r,phase] of points){
-  const u=a*w+Math.sin(phase+t*.24)*15+x*r*12,v=((b+1-t*r*.008)%1+1)%1*h;
-  ctx.globalAlpha=.35+.31*Math.sin(phase+t*.75);
-  ctx.beginPath();ctx.arc(u,v,r,0,Math.PI*2);ctx.fill();
- }
-}
-function animate(now){
- if(paused||!inView||document.hidden)return;
- frame=requestAnimationFrame(animate);
- if(now-lastTime<23)return;
- const delta=Math.min(55,now-lastTime);
- t+=delta*.001;lastTime=now;
- if(!intro.matches(':focus-within')&&!intro.querySelector('.still a:hover,.play:hover')&&window.scrollY<80){
-   elapsed+=delta;
-   if(elapsed>=11000)present(scene+1);
-   intro.style.setProperty('--progress',(elapsed/11000*100)+'%');
- }
- x+=(tx-x)*.11;y+=(ty-y)*.11;
- stage.style.transform='perspective(1200px) rotateY('+x*8+'deg) rotateX('+(-y*7)+'deg) translate3d('+x*10+'px,'+y*8+'px,0)';
- draw(canvas.clientWidth,canvas.clientHeight);
-}
-function run(){
- cancelAnimationFrame(frame);
- if(!paused&&inView&&!document.hidden)frame=requestAnimationFrame(animate);
- intro.classList.toggle('paused',paused);scheduleScroll();
- if(paused)stage.style.transform='';
- motion.setAttribute('aria-label',paused?'움직임 재생':'움직임 일시 정지');
- motion.innerHTML=paused?'<svg viewBox="0 0 20 20"><path d="M5 3L16 10 5 17Z"/></svg>':'<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg>';
-}
-motion.onclick=()=>{paused=!paused;run()};
-intro.addEventListener('pointermove',e=>{
- if(e.pointerType!=='mouse')return;
- const box=intro.getBoundingClientRect();tx=e.clientX/box.width*2-1;ty=(e.clientY-box.top)/box.height*2-1;
-});
-intro.addEventListener('pointerleave',()=>{tx=ty=0});
-new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;run()}).observe(intro);
-new ResizeObserver(size).observe(intro);
-document.addEventListener('visibilitychange',run);
-reduced.addEventListener('change',()=>{paused=reduced.matches;run()});
-// Match each story to its artwork without intercepting wheel or touch input.
-const feature=$('.feature'), spread=$('.spread'), chapters=[...document.querySelectorAll('.chapters article')];
-const illustrations=[...spread.children],chapterButtons=[...document.querySelectorAll('.chapter-nav button')];
-const compact=matchMedia('(max-width:800px),(max-height:570px)');
-const sectionLinks=[...nav.querySelectorAll('a')];
-const roots=sectionLinks.map(a=>$(a.hash));
-const lead=$('.lead'),headerHeight=()=>bar.offsetHeight;
-let pendingFrame=0;
-function alignStories(){
- illustrations.forEach((plate,i)=>{
-  if(compact.matches)chapters[i].prepend(plate);
-  else spread.append(plate);
- });
- scheduleScroll();
-}
-const clamp=value=>Math.min(1,Math.max(0,value));
-function renderScroll(){
- pendingFrame=0;
- const h=innerHeight,y=scrollY,top=headerHeight(),center=(h+top)/2;
- const reading=selected!==-1;
- const extent=document.documentElement.scrollHeight-h;
+<div class="index-card"><small>신규 담당자 인수인계 기간</small><b>1주 <svg><use href="#arrow"/></svg> <em>3일</em></b></div>
+</div>
+<span>반복 오류 11가지 분류</span>
+</div>
+<div aria-hidden="true" class="plate access">
+<svg viewBox="0 0 600 500" class="path"><path d="M-12 380 Q65 366 127 255 T360 239 T545 142 Q562 72 627 52" stroke-dasharray="7 10" stroke-width="4"/></svg>
+<div class="device voice"><img src="assets/busan2.webp" alt=""></div>
+<div class="sound"><svg viewBox="0 0 36 36"><path d="M5 17v4m6-10v15m7-22v28m7-21v13m6-10v7"/></svg>음성 입력</div>
+<div class="testing"><small>13일간 팀 테스트</small><b>200<span>회 이상</span></b></div>
+</div>
+</div>
+<div class="chapter-nav" role="group" aria-label="일하는 방식 사례 선택">
+<button aria-pressed="true" aria-label="필드트립 사례">01</button>
+<button aria-pressed="false" aria-label="카카오 지도 사례">02</button>
+<button aria-pressed="false" aria-label="부산이음길 사례">03</button>
+</div>
+</div>
+<div class="chapters">
+<article id="planning">
+<div class="story-text">
+<small>01 &nbsp; / &nbsp; 교육 운영　·　SSAFY 필드트립</small>
+<h3>출발하기 전에 왜 <br>영수증 이야기를 할까요?</h3>
+<p>활동을 마친 뒤에는 영수증을 다시 구하기 어렵습니다. 출발 전 안내를 준비할 때 정산에 필요한 서류부터 살폈습니다.</p>
+<p>다섯 캠퍼스의 일정을 모아 담당자들과 출발 전에 무엇을 알릴지 정했습니다. 현장에서는 포토스탬프로 참여 여부를 확인하고, 활동이 끝나면 결과보고서와 영수증을 대조했습니다.</p>
+<a href="#trip">필드트립 운영 과정 <svg><use href="#arrow"/></svg></a>
+</div>
+</article>
+<article id="standard">
+<div class="story-text">
+<small>02 &nbsp; / &nbsp; 업무 개선　·　카카오 지도</small>
+<h3>가게가 사라졌다면, <br>폐업일까요, 이전일까요?</h3>
+<p>기존 주소에 가게가 없다는 사실만으로는 판단하기 어렵습니다. 새 담당자가 같은 상황을 만났을 때 어떤 자료부터 확인해야 할지 정리했습니다.</p>
+<p>월평균 250건 이상을 검수하며 반복해서 본 오류를 11가지로 나눴습니다. 유형별로 확인할 자료와 처리 순서를 가이드에 담았고, 인수인계 기간은 1주에서 3일로 줄었습니다.</p>
+<a href="#map">검수 가이드 작성 과정 <svg><use href="#arrow"/></svg></a>
+</div>
+</article>
+<article id="fieldtest">
+<div class="story-text">
+<small>03 &nbsp; / &nbsp; 현장 검증　·　부산이음길</small>
+<h3>앱이 안내한 길을<br>직접 걸어 봤습니다.</h3>
+<p>저시력자가 목적지를 말하면 앱이 어떤 장소로 알아들었는지 확인할 수 있도록 화면을 설계했습니다. TalkBack을 켜고 입력한 장소와 다음에 누를 버튼이 어떤 순서로 들리는지 확인했습니다.</p>
+<p>팀원들과 음성 안내를 따라 걸으며 앱에서 고른 길로 실제로 이동할 수 있는지 살폈습니다. 7인 팀이 13일 동안 진행한 A/B 테스트와 기능 테스트는 총 200회 이상입니다.</p>
+<a href="#busan">부산이음길 설계와 검증 <svg><use href="#arrow"/></svg></a>
+</div>
+</article>
+</div>
+</div>
+<section class="team-feature" aria-labelledby="team-principle">
+<div><small>팀 운영 · 애낌과 부산이음길</small>
+<h3 id="team-principle">오늘 누가 어떤 일을<br>함께할 수 있을까요?</h3></div>
+<div class="team-examples">
+<a href="#sub-5"><b>애낌　·　5인 팀</b><p>일정표만으로는 누가 오늘 자리를 비우는지 알기 어려웠습니다. 필요한 공지를 직접 고르고, 팀원과 함께 회고 공유를 자동화했습니다.</p><svg><use href="#arrow"/></svg></a>
+<a href="#busan-2"><b>부산이음길　·　6명에서 7명으로</b><p>스크럼과 회고에서 파악한 팀 상황을 파트 리더들과 논의했습니다. 마감 3주 전에 합류한 동료와는 면담을 통해 개발부터 시연까지 맡을 역할을 정했습니다.</p><svg><use href="#arrow"/></svg></a>
+</div>
+</section>
 
- const move=!paused&&!reduced.matches;
- const travel=reading||!move?0:clamp(y/(intro.offsetHeight*.75));
- const rects=reading?[]:chapters.map(el=>el.getBoundingClientRect());
- let current=0,section=reading?1:-1,ink=1;
- if(!reading){
-  rects.forEach((box,i)=>{if(box.top<=center)current=i});
-  roots.forEach((root,i)=>{if(root.getBoundingClientRect().top<=top+72)section=i});
-  if(y>extent-4)section=roots.length-1;
-  if(move)ink=clamp((h-lead.getBoundingClientRect().top)/(h*.42));
- }
- bar.classList.toggle('stuck',y>15);
- const workBounds=reading?null:tiles.closest('#work').getBoundingClientRect();
- bar.classList.toggle('over-work',!!workBounds&&workBounds.top<=top+1&&workBounds.bottom>top+1);
- bar.style.setProperty('--read',clamp(y/Math.max(1,extent)).toFixed(4));
- sectionLinks.forEach((a,i)=>{
-  if(i===section){if(!a.hasAttribute('aria-current'))a.setAttribute('aria-current','location')}
-  else a.removeAttribute('aria-current');
- });
- const progress=travel.toFixed(4);
- if(intro.style.getPropertyValue('--travel')!==progress)intro.style.setProperty('--travel',progress);
- if(reading){
-  const currentCase=cards.children[selected];
-  const links=currentCase.querySelectorAll('.story-nav a');
-  let currentNote=-1;
-  links.forEach((link,i)=>{if($(link.hash).getBoundingClientRect().top<=top+110)currentNote=i});
-  if(y>=extent-5)currentNote=links.length-1;
-  links.forEach((link,i)=>{
-   if(currentNote===i)link.setAttribute('aria-current','location');
-   else link.removeAttribute('aria-current');
-  });
-  return;
- }
- lead.style.setProperty('--inked',ink.toFixed(3));
- if(feature.dataset.current!==String(current)){
-  feature.dataset.current=current;
-  chapterButtons.forEach((b,i)=>b.setAttribute('aria-pressed',i===current));
- }
- illustrations.forEach((el,i)=>{
-   const box=rects[i];
-   const drift=move?clamp((center-box.top)/box.height)*2-1:0;
-   el.style.setProperty('--drift',drift.toFixed(3));
- });
-}
-function scheduleScroll(){if(!pendingFrame)pendingFrame=requestAnimationFrame(renderScroll)}
-chapterButtons.forEach((btn,i)=>btn.addEventListener('click',()=>{
- const box=chapters[i].getBoundingClientRect();
- window.scrollTo({top:scrollY+box.top+box.height/2-(innerHeight+headerHeight())/2,behavior:reduced.matches||paused?'instant':'smooth'});
-}));
-compact.addEventListener('change',alignStories);
-addEventListener('scroll',scheduleScroll,{passive:true});
-addEventListener('resize',scheduleScroll);
-addEventListener('pageshow',scheduleScroll);
-new ResizeObserver(scheduleScroll).observe(main);
-alignStories();
-if(location.hash){
- const entryHash=location.hash;
- route(entryHash);
- // The Korean webfont can change line breaks above a deep link.
- const input=new AbortController();
- for(const name of ['wheel','touchstart','pointerdown','keydown','popstate']){
-  window.addEventListener(name,()=>input.abort(),{once:true,passive:true,signal:input.signal});
- }
- document.fonts.ready.then(()=>{
-  if(!input.signal.aborted&&location.hash===entryHash)route(entryHash);
-  input.abort();
- });
-}
-renderScroll();
+</div>
+<div id="paper-index" class="wrap"></div>
+</section>
+<section id="work"><div class="wrap">
+<div class="section-head"><h2>프로젝트<sup id="count">08</sup></h2>
+<div class="filters" role="group" aria-label="프로젝트 분야">
+<button aria-pressed="true">전체</button><button aria-pressed="false">운영·개선</button><button aria-pressed="false">서비스·개발</button><button aria-pressed="false">소통·협업</button>
+</div></div>
+<div class="work-order"><div class="sort-controls" role="group" aria-label="프로젝트 정렬"><button type="button" data-sort="curated" aria-pressed="true">대표 프로젝트 순</button><button type="button" data-sort="popular" aria-pressed="false">많이 읽은 순</button></div><div class="read-info"><span id="read-status" role="status">열람 기록 확인 중</span><details><summary>열람 기준</summary><p>프로젝트를 8초 이상 읽으면 반영합니다. 같은 브라우저에서는 프로젝트마다 24시간에 한 번 집계합니다. 공개 카운터의 누적 열람 순이며, 집계가 어려울 때는 대표 프로젝트 순으로 보여 드립니다.</p></details><button id="retry-reads" type="button" hidden>다시 확인</button></div></div>
+<div id="tiles"></div><p class="sr" role="status" id="total"></p>
+<noscript>프로젝트를 보려면 브라우저에서 자바스크립트를 허용해 주세요.</noscript>
+</div></section>
+<div id="reader" class="wrap" hidden>
+<div class="reader-nav"><a href="#work" class="return"><svg class="left"><use href="#arrow"/></svg>프로젝트 목록</a><div class="case-utilities"><span id="position"></span><button id="scene-motion" type="button" aria-pressed="false">움직임 끄기</button></div></div>
+<div id="cards"></div>
+<div class="wrap pager"><a id="prevCase" href="#art"></a><a id="nextCase" href="#map"></a></div></div>
+<div id="decisions" class="wrap"></div>
+<section id="career" class="wrap block split">
+<h2>경력<small>대학 행정부터 지도 데이터 검수,<br>SSAFY 교육 운영까지</small></h2>
+<div>
+<article><div class="row"><h3>멀티캠퍼스</h3><time>2026.09 – 재직 중</time></div>
+<h4>SSAFY 서울 캠퍼스 교육운영 프로</h4>
+<dl class="duties"><dt>교육생 지원</dt><dd>출결과 특이사항을 확인하고 문의에 응대합니다. 공지와 FAQ를 작성하고 교육생 계정과 권한을 등록·변경합니다.</dd><dt>벤더·계좌 관리</dt><dd>교육 운영에 필요한 벤더 정보와 계좌를 관리합니다.</dd><dt>시상품 구매</dt><dd>입찰에 필요한 제안요청서를 작성하고 시상품 구매 의뢰부터 정산까지 맡습니다.</dd><dt>현장 운영</dt><dd><a href="#trip">전국 5개 캠퍼스의 필드트립</a> 일정을 조율하고 공통 가이드를 작성했습니다. 현장 참여 기록과 정산 증빙도 확인했습니다.</dd></dl>
+</article>
+<article><div class="row"><h3>카카오 지도 서비스</h3><time>2022.12 – 2023.09<br> 2024.06 – 2024.12</time></div>
+<h4>장소 데이터 운영 지원</h4>
+<p>월평균 250건 이상의 장소 정보를 검수하고 개발 서버에서 수정 결과를 확인했습니다. 반복 오류를 11가지로 분류하고 <a href="#map">유형별 검수 가이드</a>를 작성했습니다.</p></article>
+<article id="intern"><div class="row"><h3>서울시립대학교 도시과학대학</h3><time>2022.09 – 2022.12</time></div><h4>대학행정인턴</h4></article>
+</div>
+</section>
 
-const share=$('#share'),urlField=$('#copy-url');
-let copiedTimer;
-share.onclick=async()=>{
- const url=(location.protocol==='file:'?'https://yooneverse.github.io/':location.origin+location.pathname)+(selected<0?'':location.hash);
- try{
-  await navigator.clipboard.writeText(url);
-  $('#share span').textContent='링크를 복사했어요';
-  clearTimeout(copiedTimer);
-  copiedTimer=setTimeout(()=>$('#share span').textContent='링크 복사',2300);
- }catch{
-  urlField.value=url;urlField.hidden=false;urlField.focus();urlField.select();
- }
-};
-// The preview uses the two approved screenshots, never the microphone.
-const demo=$('#busan .visual');
-const playPreview=demo.querySelector('.demo-play');
-const steps=[...demo.querySelectorAll('.demo-step')];
-const busan=projects.find(p=>p.key==='busan');
-const cameo=$('.access');
-const demoButton=demo.querySelector('.switch-screen');
-const teaser=document.createElement('button');
-teaser.className='switch-screen';
-teaser.innerHTML=handset(busan);
-cameo.querySelector('.device').replaceWith(teaser);
-cameo.removeAttribute('aria-hidden');
-$('.spread').removeAttribute('aria-hidden');
-let screenNo=0,clockId,previewPaused=reduced.matches,shown=false,teaserShown=false;
-function chooseScreen(index){
- screenNo=index;
- demo.dataset.view=cameo.dataset.view=String(index);
- steps.forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
- const text=busan.photos[index]+' 화면 · '+busan.photos[1-index]+' 화면 보기';
- demo.querySelector('.second-phone').setAttribute('aria-label',busan.photos[1-index]+' 화면 · '+busan.photos[index]+' 화면 보기');
- demoButton.setAttribute('aria-label',text);
- teaser.setAttribute('aria-label',text);
- cameo.querySelector('.sound').lastChild.textContent=index?'음성 입력':'이용 유형';
- demo.querySelector('.demo-zoom').setAttribute('aria-label',busan.photos[index]+' 확대');
-}
-function scheduleDemo(){
- clearTimeout(clockId);
- const onPage=shown&&selected===projects.indexOf(busan);
- const onHome=teaserShown&&selected<0&&!paused&&(compact.matches||feature.dataset.current==='2');
- if(!document.hidden&&!zoom.open&&!previewPaused&&(onPage||onHome)){
-  clockId=setTimeout(()=>{chooseScreen(1-screenNo);scheduleDemo()},4200);
- }
-}
-function updatePlayback(stop){
- previewPaused=stop;
- playPreview.setAttribute('aria-label',stop?'화면 전환 재생':'화면 전환 일시 정지');
- playPreview.innerHTML='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+(stop?'M5 3L16 10 5 17Z':'M7 4v12M13 4v12')+'"/></svg>';
- scheduleDemo();
-}
-function selectStep(i){
- chooseScreen(i);
- updatePlayback(true);
-}
-function toggleStep(){selectStep(1-screenNo)}
-steps.forEach((btn,i)=>btn.onclick=()=>selectStep(i));
-playPreview.onclick=()=>updatePlayback(!previewPaused);
-for(const button of [teaser,demoButton,demo.querySelector('.second-phone')]){
- let touch=null,swiped=false;
- button.addEventListener('touchstart',e=>{touch=e.touches[0];swiped=false},{passive:true});
- button.addEventListener('touchend',e=>{
-  if(!touch)return;
-  const dx=e.changedTouches[0].clientX-touch.clientX;
-  if(Math.abs(dx)>34&&Math.abs(dx)>1.4*Math.abs(e.changedTouches[0].clientY-touch.clientY)){
-   swiped=true;toggleStep();
-  }
-  touch=null;
- },{passive:true});
- button.onclick=e=>{if(!swiped||e.detail===0)toggleStep();swiped=false};
- button.onpointerdown=e=>{if(e.pointerType!=='touch')swiped=false};
- button.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();toggleStep()}};
-}
-demo.querySelector('.demo-zoom').onclick=()=>{active=busan;showPhoto(screenNo);scheduleDemo()};
-zoom.addEventListener('close',()=>{if(active===busan)chooseScreen(photoIndex);scheduleDemo()});
-const demoObserver=new IntersectionObserver(entries=>{
- for(const e of entries){
-  if(e.target===demo)shown=e.isIntersecting;
-  if(e.target===cameo)teaserShown=e.isIntersecting;
- }
- scheduleDemo();
-},{threshold:.2});
-demoObserver.observe(cameo);
-demoObserver.observe(demo);
-new MutationObserver(scheduleDemo).observe(feature,{attributes:true,attributeFilter:['data-current']});
-motion.addEventListener('click',scheduleDemo);
-document.addEventListener('visibilitychange',scheduleDemo);
-reduced.addEventListener('change',()=>updatePlayback(reduced.matches));
-chooseScreen(0);
-updatePlayback(previewPaused);
-size();run();
+<section id="timeline" class="wrap"><h2>활동 타임라인</h2>
+<div>
+<div class="scope" role="group" aria-label="활동 범위"><button aria-pressed="true">전체 활동</button><button aria-pressed="false">경력만</button></div>
+<ol class="history">
+<li data-job><a href="#trip"><time>2026.09 – 재직 중</time>멀티캠퍼스 · SSAFY 교육운영 프로</a></li>
+<li><a href="#busan"><time>2026.04 – 2026.05</time>부산이음길 · 팀장 및 PM</a></li>
+<li><a href="#sub"><time>2026.02 – 2026.03</time>애낌 · 기획 및 프론트엔드 개발</a></li>
+<li data-job><a href="#map"><time>2024.06 – 2024.12</time>카카오 지도 장소 데이터 운영 지원</a></li>
+<li data-job><a href="#map"><time>2022.12 – 2023.09</time>카카오 지도 장소 데이터 운영 지원</a></li>
+<li data-job><a href="#intern"><time>2022.09 – 2022.12</time>서울시립대학교 · 대학행정인턴</a></li>
+<li><a href="#park"><time>2022.04 – 2022.12</time>서울숲 길찾기 · 제안자 겸 프로젝트 리더</a></li>
+<li><a href="#press"><time>2022.01 – 2022.12</time>문화체육관광부 대학생 기자단 · 울림 17기 기장</a></li>
+</ol>
+</div>
+</section>
+<section id="awards"><div class="wrap"><h2>수상</h2><div class="honors"><div class="best"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M13 36 8 56l10-5 6 7 6-7 10 5-5-20" fill="#d1ecc4"/><circle cx="24" cy="23" r="20" fill="#fffef7"/><circle cx="24" cy="23" r="16" stroke-dasharray="1 3"/><path d="m24 12 3.6 7.2 8 1.1-5.8 5.5 1.4 7.9-7.2-3.8-7.2 3.8 1.4-7.9-5.8-5.5 8-1.1Z" fill="#caff81"/></svg><b>SSAFY Best Member <strong>3회</strong></b><span>1학기 · <a href="#sub">특화프로젝트</a> · <a href="#busan">자율 프로젝트</a></span></div><a href="#sub"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M13 36 8 56l10-5 6 7 6-7 10 5-5-20" fill="#d1ecc4"/><circle cx="24" cy="23" r="20" fill="#fffef7"/><circle cx="24" cy="23" r="16" stroke-dasharray="1 3"/><path d="m24 12 3.6 7.2 8 1.1-5.8 5.5 1.4 7.9-7.2-3.8-7.2 3.8 1.4-7.9-5.8-5.5 8-1.1Z" fill="#caff81"/></svg><b>SSAFY 특화프로젝트 우수상</b><span>애낌 · 팀 수상 · 캠퍼스 3위</span></a><a href="#park"><svg viewBox="0 0 48 60" aria-hidden="true"><path d="M13 36 8 56l10-5 6 7 6-7 10 5-5-20" fill="#d1ecc4"/><circle cx="24" cy="23" r="20" fill="#fffef7"/><circle cx="24" cy="23" r="16" stroke-dasharray="1 3"/><path d="m24 12 3.6 7.2 8 1.1-5.8 5.5 1.4 7.9-7.2-3.8-7.2 3.8 1.4-7.9-5.8-5.5 8-1.1Z" fill="#caff81"/></svg><b>서울특별시장상 창의상</b><span>서울숲 길찾기 · 프로젝트 리더</span></a></div></div></section>
+<section id="skills" class="wrap block split">
+<h2>이력<span class="print-extra">과 수상</span></h2>
+<div>
+<article><h3>업무에 활용한 도구</h3>
+<dl class="uses">
+<dt>일정 관리</dt><dd>기자단에서는 공유 시트로 취재와 마감 일정을 조율했습니다. 애낌에서는 <a href="#sub-5">Jira로 작업 순위를 정했습니다.</a></dd>
+<dt>접근성 점검</dt><dd>부산이음길에서 <a href="#busan-3">TalkBack으로 목적지 입력과 확인 순서</a>를 점검했습니다.</dd>
+<dt>반복 업무</dt><dd>애낌에서 <a href="#sub-5">필요한 공지를 선별하고 회고 공유를 자동화</a>했습니다. 부산이음길에서도 같은 방식으로 <a href="#busan-2">당일 일정과 팀원의 참여 상황</a>을 공유했습니다.</dd>
+</dl>
+</article>
+<article><h3>활용 도구와 기술</h3>
+<dl>
+<dt>운영·문서</dt><dd>Excel, Google Sheets, Word, 한글, PowerPoint</dd>
+<dt>기획·협업</dt><dd>Figma, Jira, Notion, GitHub, Mattermost</dd>
+<dt>개발·데이터</dt><dd>React, TypeScript, Kotlin, Android, Python, pandas, SQLite, PostgreSQL</dd>
+<dt>자동화·배포</dt><dd>GitHub Actions, Docker</dd>
+</dl></article>
+<article><h3>학력·교육</h3>
+<dl><dt>서울시립대학교</dt><dd>도시행정학과</dd><dt>SSAFY</dt><dd>14기 부울경 캠퍼스 수료</dd></dl></article>
+<article class="paper-awards"><h3>수상 및 활동</h3>
+<dl><dt>SSAFY</dt><dd>Best Member 3회 · 1학기, 특화프로젝트, 자율 프로젝트</dd><dt><a href="#sub">애낌</a></dt><dd>SSAFY 특화프로젝트 우수상 · 캠퍼스 3위</dd><dt><a href="#park">서울숲 길찾기</a></dt><dd>서울특별시장상 창의상</dd><dt><a href="#press">대학생 기자단</a></dt><dd>문화체육관광부 울림 17기 기장 · 차기 기수 선발 면접관</dd></dl></article>
+</div>
+</section>
+
+</main>
+<footer><div class="wrap"><div><b class="closing"><em>Flow</em> maker.</b><p>© 2026 김지윤　/　교육 운영 · 서비스 기획</p></div><div class="foot-links"><button id="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14l4-4M8 10l-3 3a4.3 4.3 0 0 0 6 6l3-3M16 14l3-3a4.3 4.3 0 0 0-6-6l-3 3"/></svg><span aria-live="polite">링크 복사</span></button><a href="#intro">맨 위로 <svg class="up"><use href="#arrow"/></svg></a></div><input id="copy-url" hidden readonly aria-label="복사할 링크"></div></footer>
+<dialog id="zoom" aria-labelledby="caption"><button class="round" aria-label="확대 닫기" autofocus><svg><use href="#close"/></svg></button><button class="round prev" aria-label="이전 사진"><svg class="left"><use href="#arrow"/></svg></button><figure><span id="enlarged"><img alt=""></span><figcaption id="caption"></figcaption></figure><button class="round next" aria-label="다음 사진"><svg><use href="#arrow"/></svg></button></dialog>
+</body>
+</html>
