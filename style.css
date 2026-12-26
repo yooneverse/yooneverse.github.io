@@ -1907,6 +1907,9 @@ body:not(.in-case) main{overflow-x:clip}
     border-bottom:1px solid var(--case-line);
   }
   #reader[data-key]:not([data-key=busan]) .facts>div+div{border-color:var(--case-line)}
+  /* Keep the full-bleed pseudo background dark beneath light fact labels. */
+  #reader[data-key=map] .facts::before,
+  #reader[data-key=ops] .facts::before{background:var(--fact-bg)}
   #reader[data-key=map] .facts :is(dt,dd,span),
   #reader[data-key=ops] .facts :is(dt,dd,span){color:#f0f3ef}
   #reader[data-key=map] .facts dt{color:#ffdb43}
