@@ -43,7 +43,7 @@
  const API='https://countapi.mileshilliard.com/api/v1/';
  const prefix='yooneverse_portfolio_read_v1_';
  const status=q('#read-status'),retry=q('#retry-reads'),sortButtons=[...document.querySelectorAll('[data-sort]')];
- let mode=readJSON('portfolio:sort','popular')==='curated'?'curated':'popular';
+ let mode=readJSON('portfolio:sort:v22','curated')==='popular'?'popular':'curated';
  let counts=null,pending=null,loading=false,loadFailed=false,engaged=false;
  for(const event of ['pointerdown','pointermove','focusin'])tiles.addEventListener(event,()=>{engaged=true},{passive:true});
  const sorted=list=>mode==='popular'&&counts?[...list].sort((a,b)=>counts[projects[b].key]-counts[projects[a].key]||order.indexOf(a)-order.indexOf(b)):[...list];
@@ -60,8 +60,8 @@
   }finally{clearTimeout(timeout)}
  }
  function refreshStatus(){
-  status.textContent=loading?'열람 기록 확인 중':loadFailed?(counts?'최근 확인한 열람 기준':'집계 연결 대기 · 기본 순서'):mode==='curated'?'기본 순서':pending?'열람 기록 준비됨':counts?'누적 열람 기준':'기본 순서';
-  retry.hidden=!loadFailed;
+  status.textContent=mode==='curated'?'대표 프로젝트 순':loading?'열람 기록 확인 중':loadFailed?(counts?'최근 확인한 열람 기준':'집계 연결 대기 · 대표 프로젝트 순'):pending?'열람 기록 준비됨':counts?'누적 열람 기준':'대표 프로젝트 순';
+  retry.hidden=mode==='curated'||!loadFailed;
   sortButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===mode)));
  }
  function apply(force=false){
@@ -86,7 +86,7 @@
   finally{loading=false;apply()}
  }
  sortButtons.forEach(b=>b.addEventListener('click',()=>{
-  mode=b.dataset.sort;saveJSON('portfolio:sort',mode);apply(true);
+  mode=b.dataset.sort;saveJSON('portfolio:sort:v22',mode);apply(true);
  }));
  retry.addEventListener('click',()=>{loadCounts()});
  refreshStatus();loadCounts();
