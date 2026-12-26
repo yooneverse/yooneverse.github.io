@@ -82,7 +82,7 @@ function drawStudy(canvas,series,version){
  g.putImageData(img,0,0);
 }
 function galleryRoom(){
- return '<section class="room" id="art-room" tabindex="-1" aria-label="작품 선택 체험"><div class="room-label"><small>관람 체험 · 포트폴리오용 예시 작품</small><button type="button" hidden>다시 고르기</button></div><div class="pictures"></div><p aria-live="polite"></p></section>';
+ return '<section class="room" id="art-room" tabindex="-1" aria-label="작품 선택 체험"><div class="room-label"><small>관람 체험 · 예시 작품</small><button type="button" hidden>다시 고르기</button></div><div class="pictures"></div><p aria-live="polite"></p></section>';
 }
 function displayStudies(selected=-1){
  const room=$('#art-room'),wall=room.querySelector('.pictures'),back=room.querySelector('button'),inside=selected!==-1;
@@ -286,7 +286,7 @@ function diagram(id){
  return '<ol class="diagram'+(outcome?' outcomes':'')+'">'+steps.map(([pic,a,b])=>'<li>'+pict(pic)+'<b>'+a+'</b><small>'+b+'</small></li>').join('')+'</ol>';
 }
 function toolPanel(p){
- return '<section tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><h4>도구를 고른 이유와 적용 범위</h4>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title.replaceAll(' · ', ', ')+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</section>';
+ return '<details tabindex="-1" class="tool-panel" id="'+p.key+'-tools"><summary>도구와 선택 이유</summary>'+p.tools.map(([pic,title,why,use])=>'<article><h5>'+pict(pic)+title.replaceAll(' · ', ', ')+'</h5><dl><dt>선택 이유</dt><dd>'+why+'</dd><dt>실제 활용</dt><dd>'+use+'</dd></dl></article>').join('')+'</details>';
 }
 function guidepost(p){
  const [quote,description]=p.story[1][1].split('” ');
@@ -296,7 +296,7 @@ function detailsList([title,...rows]){
  return '<figure class="criteria"><figcaption>'+title+'</figcaption><dl>'+rows.map(([label,detail])=>'<dt>'+label.replace(' · ','<br class="criterion-break"><i class="criterion-sep"> · </i>')+'</dt><dd>'+detail+'</dd>').join('')+'</dl></figure>';
 }
 function channelRecord(rows){
- return '<figure class="team-log"><figcaption>'+pict('talk')+'<b>애낌 팀 채널</b><small>운영 방식 재구성</small></figcaption><ol>'+
+ return '<figure class="team-log"><figcaption>'+pict('talk')+'<b>애낌 팀 채널</b><small>운영 방식 예시</small></figcaption><ol>'+
   rows.map(([pic,title,who,detail])=>'<li>'+pict(pic)+'<div><h5>'+title+'</h5><em>'+who+'</em><p>'+detail+'</p></div></li>').join('')+
   '</ol><div class="transfer">Notion 회고 작성 '+icon('arrow')+' Mattermost 팀 채널에 자동 공유</div></figure>';
 }
@@ -307,7 +307,7 @@ function caseContent(p,j,id){
  if(id==='park-2')return guidepost(p);
  const item=p.sections[j];
  const body=item.body.map(t=>'<p>'+t+'</p>').join('');
- const table=item.rows?detailsList(item.rows):item.channel?channelRecord(item.channel):'';
+ const table=evidencePosition[p.key]===j?evidenceTable(p):item.rows?detailsList(item.rows):item.channel?channelRecord(item.channel):'';
  const next=item.next?'<a class="related-record" href="#'+item.next[0]+'"><div><small>'+item.next[1]+'</small><b>'+item.next[2]+'</b></div>'+icon('arrow')+'</a>':'';
  const note=item.aside?'<aside class="takeaway"><b>'+item.aside[0]+'</b><p>'+item.aside[1]+'</p></aside>':'';
  const media=id==='sub-2'?photos(p):'';
@@ -341,14 +341,14 @@ function setCheck(i){
 const order=[0,1,5,3,2,4,6,7];
 const names=['SSAFY 필드트립','카카오 지도','부산이음길','애낌','서울숲 길찾기','울림 17기','Ops-Monitor','ARNNECT'];
 const captions=[
- '정산에 필요한 영수증과 참여 기록을 먼저 정리했습니다. 교육생이 현장을 떠나기 전에 챙길 수 있도록 캠퍼스별 안내 시점을 맞췄습니다.',
- '월평균 250건 이상을 검수하며 반복 오류를 11가지로 나눠 확인 순서를 문서로 남겼습니다.',
- '마감 3주 전 팀이 6명에서 7명으로 늘었습니다. 작업 순서와 역할을 다시 정하고, 팀원들과 직접 걸으며 음성 안내와 경로를 검증했습니다.',
- '요금 비교부터 신청까지 한 흐름으로 연결했습니다. 팀에서는 필요한 공지를 직접 고르고, 팀원과 함께 회고 공유를 자동화했습니다.',
- '고래 안내판 위에 노란 화살표를 달아 발밑의 꽃을 가리켰습니다. AR 포토존에서는 사진을 찍는 동안 공원 예절을 자연스럽게 접하도록 했습니다.',
- '취재가 어려워진 시기에 같은 날 참여할 수 있는 단원 2~3명이 함께 쓰는 공동 기사를 제안했습니다.',
- '앱은 켜져 있어도 DB가 끊기면 요청을 처리할 수 없습니다. 두 상태를 나눠 점검하고, 같은 장애가 계속되면 알림을 반복하지 않도록 했습니다.',
- '3D 전시장을 걷다가 그림 한 점을 선택하면 그 작가의 미술관이 열립니다. 관람객에게는 취향을 찾는 공간이자 예술인에게는 3D 포트폴리오입니다.'
+ "정산 자료와 참여 기록을 공통 기준으로 정리하고 캠퍼스별 안내 시점을 조율했습니다.",
+ "월평균 250건 이상을 검수하며 반복 오류 11가지의 확인 순서를 문서화했습니다.",
+ "팀원 합류에 맞춰 업무와 역할을 재배분하고 음성 안내와 경로를 검증했습니다.",
+ "구독 요금 비교부터 신청까지 연결하고 팀의 회고 공유를 자동화했습니다.",
+ "길찾기와 AR 포토존을 연결해 방문객에게 공원의 자연과 이용 예절을 안내했습니다.",
+ "같은 날 취재할 수 있는 단원 2~3명이 공동 기사를 작성하도록 조율했습니다.",
+ "앱과 DB 상태를 나눠 점검하고 장애 알림과 복구 기록을 자동화했습니다.",
+ "3D 전시에서 작품을 고르면 해당 작가의 미술관으로 이어지도록 설계했습니다."
 ];
 const contributions=[
  ['교육 운영 · 필드트립 주 담당자','5개 캠퍼스 공통 가이드 배포'],
@@ -369,7 +369,7 @@ let category=0,selected=-1;
 const shot=screenShot;
 function artwork(p){
   switch(p.key){
-    case 'trip':return '<div class="trip-type">Field <em>Trip</em></div><div class="orbit"></div><div class="stamp">SSAFY　/　포트폴리오용 재구성</div>';
+    case 'trip':return '<div class="trip-type">Field <em>Trip</em></div><div class="orbit"></div><div class="stamp">SSAFY</div>';
     case 'sub':return detective(p);
     case 'busan':return shot(p,0)+shot(p,1);
     case 'map':return places('placesTile');
@@ -443,49 +443,32 @@ function illustration(p){
   case 'art':return previewButton(p,0,shot(p,0))+'<a class="enter-room" href="#art-room" aria-label="아넥트 작품 선택 체험으로 이동">Enter</a>';
  }
 }
-// Public-facing reconstructions of confirmed workflows; not original internal documents.
+// Compact examples of the confirmed workflows, integrated into the project narrative.
 const publicEvidence={
- trip:{
-  title:'필드트립 공통 운영 가이드',
-  intro:'캠퍼스별 일정은 구분하고, 현장 참여와 정산에 필요한 확인 사항은 공통 기준으로 정리했습니다.',
-  headers:['단계','가이드에 담은 확인 사항','활용'],
-  rows:[
-   ['출발 전','방문 예정지 · 활동 일정 · 담당자 안내 시점','방문 계획 취합 및 공지 조율'],
-   ['현장','포토스탬프 참여 기록 · 영수증 보관','현장 참여 및 증빙 확인'],
-   ['활동 후','결과보고서 활동 내역 · 영수증 지출 항목','활동비 정산 검토']
-  ],
-  result:'전국 5개 캠퍼스에 공통 운영 가이드 배포 · 현장 확인부터 정산 검토까지 주 담당'
- },
- map:{
-  title:'오류 유형별 검수 가이드',
-  intro:'11가지로 분류한 반복 오류 중 확인된 대표 유형을 공개용으로 정리했습니다.',
-  headers:['오류 유형','확인 대상','처리 판단'],
-  rows:[
-   ['폐업','기존 주소 · 공공데이터 · 사업자 정보','영업 종료 여부 확인'],
-   ['이전','기존 주소 · 동일 사업자의 새 주소','장소 이전 여부 확인'],
-   ['중복 등록','상호 · 주소 · 중복 등록 정보','동일 장소 여부 확인'],
-   ['카테고리 오분류','장소의 실제 업종 및 분류 정보','카테고리 확인'],
-   ['매칭 오류','장소 정보와 연결된 대상','잘못 연결된 정보 확인']
-  ],
-  result:'월평균 250건 이상 검수 · 공식 인수인계 문서 채택 · 신규 담당자 인수인계 1주 → 3일'
- },
- press:{
-  title:'기사 일정 및 역할 관리',
-  intro:'단원별 참여 가능일, 기사 일정과 기획 내용을 구분해 관리했습니다.',
-  headers:['관리 자료','확인·기록 항목','활용'],
-  rows:[
-   ['1:1 채팅','참여 가능일 · 일정 변경 요청','개별 일정 및 역할 조율'],
-   ['공유 시트','취재일 · 기사 제출 현황','23명 일정 공유 · 마감 관리'],
-   ['기사 기획서','취재 주제 · 기사 방향','2~3인 공동 기사 기획'],
-   ['회의록 · 자료','논의 내용 · 변경 사항','회의 불참 단원에게 공유']
-  ],
-  result:'2~3인 단위 공동 취재 및 집필 · 기사 마감 준수 · 차기 기수 선발 면접관 참여'
- }
+ trip:{title:'필드트립 공통 운영 가이드',headers:['단계','확인 사항'],rows:[
+  ['출발 전','캠퍼스별 방문지 · 일정 · 공지 시점'],
+  ['현장','포토스탬프 참여 기록 · 영수증 보관'],
+  ['활동 후','결과보고서 · 영수증 대조']
+ ]},
+ map:{title:'대표 오류 유형별 검수 기준',headers:['오류 유형','확인 기준'],rows:[
+  ['폐업','공공데이터 · 사업자 정보 대조'],
+  ['이전','동일 사업자의 새 주소 확인'],
+  ['중복 등록','상호 · 주소 비교'],
+  ['카테고리 오분류','실제 업종 · 분류 확인'],
+  ['매칭 오류','잘못 연결된 정보 확인']
+ ]},
+ press:{title:'기사 일정 및 역할 관리',headers:['관리 자료','기록 항목'],rows:[
+  ['1:1 채팅','참여 가능일 · 변경 요청'],
+  ['공유 시트','취재일 · 제출 현황'],
+  ['한글 · Word 기획서','취재 주제 · 기사 방향'],
+  ['회의록 · 자료','논의 내용 · 변경 사항']
+ ]}
 };
+const evidencePosition={trip:1,map:1,press:2};
 function evidenceTable(p){
  const e=publicEvidence[p.key];
  if(!e)return '';
- return '<section class="public-evidence" aria-labelledby="'+p.key+'-evidence-title"><div class="evidence-heading"><h4 id="'+p.key+'-evidence-title">'+e.title+'</h4><small>공개용 재구성</small></div><p>'+e.intro+'</p><table><thead><tr>'+e.headers.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+e.rows.map(r=>'<tr>'+r.map((t,i)=>i===0?'<th scope="row">'+t+'</th>':'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table><small class="evidence-note">수행 경험을 바탕으로 항목을 재구성했습니다. 실제 내부 문서 원본은 아닙니다.</small><div class="evidence-outcome"><b>수행 결과</b><p>'+e.result+'</p></div></section>';
+ return '<section class="public-evidence" aria-labelledby="'+p.key+'-evidence-title"><div class="evidence-heading"><h4 id="'+p.key+'-evidence-title">'+e.title+'</h4></div><table><thead><tr>'+e.headers.map(t=>'<th scope="col">'+t+'</th>').join('')+'</tr></thead><tbody>'+e.rows.map(r=>'<tr>'+r.map((t,i)=>i===0?'<th scope="row">'+t+'</th>':'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table><small class="evidence-note">업무 경험을 바탕으로 정리한 예시입니다.</small></section>';
 }
 function detailView(p,i){
  const [name,tagline,kind,outcome,caption]=editions[p.key];
@@ -497,7 +480,7 @@ function detailView(p,i){
  const {index,rows}=narrative(p);
  const choices=toolPanel(p);
  const media=p.key==='sub'?'':p.key==='art'?galleryRoom():p.key==='ops'?simulation():p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos&&p.key!=='art'?photos(p):processLine(p.key);
- return '<div class="reading">'+poster+'<div class="wrap article-wrap">'+facts+'<div class="story-grid">'+index+'<div class="story-body">'+media+evidenceTable(p)+rows+choices+'</div></div></div></div>';
+ return '<div class="reading">'+poster+'<div class="wrap article-wrap">'+facts+'<div class="story-grid">'+index+'<div class="story-body">'+media+rows+choices+'</div></div></div></div>';
 }
 order.forEach((i,pos)=>{
  const p=projects[i];
@@ -563,6 +546,7 @@ function route(hash,restore){
   }
   document.title=names[selected]+' — 김지윤';
   if(dest.id===key)target=reader;
+  if(dest.matches('details.tool-panel'))dest.open=true;
   (target===reader?dest.querySelector('h2'):dest).focus({preventScroll:true});
  }else{
   document.title=appTitle;

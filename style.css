@@ -1858,3 +1858,17 @@ body:not(.in-case) main{overflow-x:clip}
  }
 }
 @media print{.hero-results,.hero-actions,.public-evidence{display:none!important}}
+
+/* Compact project reading layout. Original project visuals are unchanged. */
+.story-body .public-evidence{margin:22px 0 0;padding:clamp(16px,2vw,25px)}
+.story-body .public-evidence table{margin-top:12px;table-layout:auto}
+.story-body .public-evidence th:first-child{width:32%}
+.story-body .public-evidence th:last-child{width:auto}
+.story-body .public-evidence :is(th,td){padding:9px 8px}
+.tool-panel{padding-top:22px}
+.tool-panel>summary{cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:clamp(20px,1.8vw,27px);font-weight:650;letter-spacing:-.04em;list-style:none;line-height:1.4}
+.tool-panel>summary::-webkit-details-marker{display:none}
+.tool-panel>summary::after{content:'+';font-size:27px;font-weight:400;flex:none;color:var(--accent)}
+.tool-panel[open]>summary{margin-bottom:22px}
+.tool-panel[open]>summary::after{content:'−'}
+.tool-panel>summary:focus-visible{outline:2px solid var(--accent);outline-offset:6px}
