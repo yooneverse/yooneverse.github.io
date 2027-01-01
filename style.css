@@ -38,7 +38,7 @@ dialog::backdrop{background:#071d17a8}
 #zoom .prev{left:4%}
 #zoom img{margin:auto;max-height:80vh;max-height:80dvh;max-width:80vw;min-height:52vh;object-fit:contain}
 #caption{color:white;text-align:center;margin:12px auto 0;font-size:15px;max-width:85vw}
-:root{--ink:#f5f6ef;--bg:#0a100f;--dim:#aeb9b4;--rule:#ffffff26;--lime:#cdff7e;--bar:80px}
+:root{--ink:#f5f6ef;--bg:#0a100f;--dim:#aeb9b4;--rule:#ffffff26;--lime:#cbd7eb;--bar:80px}
 body{background:var(--bg)}
 button{font:inherit;letter-spacing:inherit}
 .wrap{width:min(87%,1380px);margin:auto}
@@ -447,7 +447,7 @@ html,body,main,main>section,#intro,#reader,#reader[hidden],.case[hidden],.case{d
 }
 
 @media screen {
-:root{--bg:#fafbf8;--ink:#17231f;--dim:#55605b;--rule:#d9dfda;--green:#006449}
+:root{--bg:#fafbf8;--ink:#17231f;--dim:#55605b;--rule:#d9dfda;--green:#4d607d}
 header{color:#fff}
 header.stuck,.in-case header{background:rgba(250,251,248,.96);color:var(--ink);box-shadow:0 1px #183d2c1a}
 header.stuck #save,.in-case #save{border-color:#b8c9bf}
@@ -2100,4 +2100,102 @@ body:not(.in-case) main{overflow-x:clip}
   .stack-projects .chapters article,.stack-projects .chapters article:last-child{position:relative;height:auto;min-height:660px}
  }
  @media(prefers-reduced-motion:reduce){.stack-projects .chapters article{position:relative}}
+}
+
+@media screen{
+/* A slate accent keeps the original graphite stage and each service's own palette. */
+:root{--green:#4d607d;--deep:#293b55;--lime:#cad6e8}
+#intro[data-scene="0"]{--accent:#d1dcee}
+#intro .copy em{color:var(--accent)}
+.lead em:before{background:#d7e1f0}
+header.over-work{--green:#d3dfef}
+header:after,.in-case header:after{background:#7c8eab}
+nav.open a:hover,footer .closing em,footer a:hover{color:#4d607d}
+a:focus-visible,button:focus-visible{outline-color:#758bad}
+::selection{background:#dce5f3;color:#27384f}
+
+/* The four featured scenes appear once. Other work remains a visual index. */
+.index-note{font-size:13px;color:#a8aeb7;line-height:1.8;text-align:right}
+#work #tiles{gap:28px 4%;margin-top:38px}
+#work #tiles .tile{display:grid;grid-template-columns:minmax(145px,37%) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:25px;padding:25px 0;border-color:#ffffff26;align-items:start}
+#work .artwork{display:flex;grid-column:1;grid-row:1/4;aspect-ratio:1.18;align-self:center;border-radius:7px;outline:none;filter:none}
+#work .work-meta{grid-column:2;font-size:11px;line-height:1.7;letter-spacing:-.025em;color:#aeb6c1}
+#work .caption{grid-column:2;gap:8px;margin-top:7px;justify-content:space-between}
+#work .caption h3{font-size:clamp(20px,1.7vw,25px);line-height:1.4}
+#work .caption svg{flex:none;width:17px;height:17px;color:#9ba7b8}
+#work .tile p{grid-column:2;font-size:13px;line-height:1.8;margin-top:10px;text-wrap:pretty;color:#b7bec9}
+#work .tile p strong{color:#e5e9f0;font-weight:550}
+#work .summary-line{display:none}
+#work .tile:focus-visible{outline:2px solid #afbed6;outline-offset:7px}
+#work .art-art img{width:100%;height:100%;object-fit:cover;object-position:center;filter:none}
+#work .art-ops{background:#25303c;color:#d1dbea;flex-direction:column;gap:6px;padding:12% 8%}
+#work .art-ops svg{width:100%;height:auto;stroke:#a0b6d4;stroke-width:2;fill:none}
+#work .art-ops b{font:600 clamp(13px,2.8cqw,22px)/1.5 Arial;letter-spacing:-.02em}
+#work .art-park .feature-drawing{width:100%;height:100%;object-fit:cover}
+
+/* Short visual sequences support the decisions described in the case study. */
+.case-flow{margin:28px 0 34px;padding:26px 27px 28px;background:var(--soft,#eef1f6);border:1px solid color-mix(in srgb,var(--accent,#4d607d) 16%,transparent);border-radius:9px}
+.case-flow figcaption{font-size:15px;font-weight:650;line-height:1.65;color:var(--accent,#4d607d);margin-bottom:24px}
+.case-flow ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:24px;list-style:none;padding:0;margin:0}
+.case-flow li{position:relative;min-width:0;border-top:1px solid color-mix(in srgb,var(--accent,#4d607d) 25%,transparent);padding-top:14px}
+.case-flow li>span{display:block;font:500 10px/1.5 Arial;color:var(--accent,#4d607d);letter-spacing:.08em;margin-bottom:8px}
+.case-flow li>b{font-size:17px;line-height:1.5;font-weight:650;color:var(--ink,#243249)}
+.case-flow li>p{font-size:13px;line-height:1.85;margin:9px 0 0;color:var(--dim,#626e7e);text-wrap:pretty}
+#reader .case-flow li>span{font:500 11px/1.5 Arial;letter-spacing:.08em;margin:0 0 9px;color:var(--accent)}
+#reader .case-flow li>p{font-size:13px;line-height:1.85;text-wrap:pretty;margin:9px 0 0}
+.sim{background:#202e40}.sim small,.sim dt{color:#bdcadb}.sim-live p{color:#dde5ef}
+.sim button[aria-pressed=true]{background:#c7d5e8;border-color:#c7d5e8;color:#25344b}
+.monitor{background:repeating-linear-gradient(#c7d5e80c 0 1px,transparent 1px 5cqw),repeating-linear-gradient(90deg,#c7d5e80c 0 1px,transparent 1px 5cqw),#1c2837;border-color:#c7d5e866;color:#d0dced}
+.tests{background:#d1dbea;color:#26364e}
+
+/* An exhibition wall, original nine-panel art and an accessible close view. */
+#art-room{background:#f0efec;overflow:hidden;border:1px solid #deddd8}
+#art-room:focus{outline:0}
+#art .room-label{padding:20px 6% 14px;min-height:62px}
+#art .room-label small{color:#696a73;font-size:12px;letter-spacing:.02em}
+.room-label button{color:#525b70;font-size:12px;text-decoration:none;border-bottom:1px solid #b5bac5;min-height:32px}
+#art .pictures{padding:5% 7% 7%;gap:7%;align-items:start;background:radial-gradient(ellipse at 50% 25%,#fffefb 0%,transparent 75%),linear-gradient(180deg,#eeede9 0%,#e5e3df 87%,#c9c6bf 87.2%,#ddd9d2)}
+#art .pictures>figure{padding:0;border:0;box-shadow:none;min-width:0;margin:0;transform:none;transition:none}
+#art .pictures figure>button{position:relative;display:block;width:100%;padding:0;background:#f4f1e9;border:3px solid #f4f1e9;box-shadow:0 0 0 1px #bdb5a6,2px 4px 5px #48433622,5px 11px 17px #48433625;transition:transform .3s}
+.art-study{position:relative;display:block;overflow:hidden;width:100%;aspect-ratio:3/4;isolation:isolate}
+.art-study img{position:absolute;inset:0 auto auto 0;display:block;width:300%;max-width:none;height:100%;object-fit:fill;transform:translateX(calc(var(--panel)*-33.333333%));pointer-events:none}
+#art .pictures figcaption{font-size:11px;font-weight:450;line-height:1.6;color:#71717a;text-align:center;margin:15px -10px 0;letter-spacing:.015em}
+#art .pictures figure>button:is(:hover,:focus-visible){transform:translateY(-4px);outline:2px solid #7887a2;outline-offset:6px}
+.frame-action{position:absolute;bottom:0;left:0;right:0;padding:9px 3px;background:#222b3bc9;color:#fff;font-size:10px;line-height:1.6;opacity:0;transition:opacity .2s}
+.pictures button:is(:hover,:focus-visible) .frame-action{opacity:1}
+#art .room-instruction{font-size:14px;line-height:1.9;padding:24px 6% 7px;color:#555965;text-wrap:pretty}
+#art .room-credit{display:block;text-align:center;font-size:10px;line-height:1.8;color:#909099;padding:0 15px 24px}
+#art-study-view{background:#161a22ed;color:#f1f3f8;width:100vw;max-width:100vw;height:100svh;max-height:100svh;padding:55px 54px 30px;margin:0;overflow:hidden}
+#art-study-view[open]{display:flex;align-items:center;justify-content:center;gap:30px}
+#art-study-view::backdrop{background:#111722ed;backdrop-filter:blur(9px)}
+#art-study-view figure{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(56.25svh,585px);max-width:calc(100% - 120px);margin:0;min-width:0}
+.study-large{height:min(75svh,780px);aspect-ratio:3/4;max-width:100%}
+.study-large .art-study{height:100%;width:auto;max-width:100%;box-shadow:0 8px 45px #0005}
+#study-caption{font-size:12px;line-height:1.8;text-align:center;color:#c1c9d5}
+.study-close{position:absolute;right:25px;top:18px;font-size:12px;display:flex;align-items:center;gap:12px;padding:10px;color:#d5deec}
+.study-close span{font:300 25px/1 Arial}
+.study-prev,.study-next{width:44px;height:44px;flex:none;border:1px solid #ffffff35;border-radius:50%;font-size:22px;line-height:1;color:#d5deec}
+#art-study-view button:is(:hover,:focus-visible){color:#fff;border-color:#d5deec;outline-color:#d5deec}
+@media(max-width:1024px){
+ #work #tiles{gap:20px 4%}#work #tiles .tile{grid-template-columns:minmax(110px,34%) minmax(0,1fr);column-gap:18px}
+ #work .artwork{aspect-ratio:.93}#work .caption h3{font-size:20px}#work .tile p{font-size:12px}
+}
+@media(max-width:690px){
+ #work .section-head{display:block}.index-note{text-align:left;margin-top:10px;font-size:12px}
+ #work #tiles{grid-template-columns:1fr;gap:0;margin-top:28px}
+ #work #tiles .tile{grid-template-columns:32% minmax(0,1fr);column-gap:20px;padding:24px 0}
+ #work .artwork{aspect-ratio:.95}#work .caption h3{font-size:21px}#work .tile p{font-size:12px;line-height:1.85}
+ #work .work-meta{font-size:10px}
+ .case-flow{padding:21px 20px 24px;margin-block:24px 28px}.case-flow figcaption{font-size:14px;margin-bottom:20px}
+ .case-flow ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 19px}.case-flow li>b{font-size:16px}.case-flow li>p{font-size:12px}
+ #reader .case-flow li>p{font-size:12px}
+ #art .room-label{padding:15px 5% 8px;gap:10px}#art .room-label small{font-size:10px}.room-label button{font-size:10px}
+ #art .pictures{gap:6%;padding:7% 6% 10%}#art .pictures figure>button{border-width:2px}#art .pictures figcaption{font-size:9px;margin-top:12px}
+ #art .room-instruction{font-size:12px;padding:19px 7% 6px}#art .room-credit{font-size:9px;padding-bottom:20px}
+ #art-study-view{padding:65px 15px 30px}#art-study-view[open]{gap:9px}
+ #art-study-view figure{width:calc(100% - 72px);max-width:calc(100% - 72px);gap:18px}.study-large{height:auto;width:100%;aspect-ratio:3/4}
+ .study-large .art-study{width:100%;height:auto}.study-prev,.study-next{width:30px;height:40px;border:none;font-size:21px}
+ .study-close{right:12px;top:12px}#study-caption{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#art .pictures figure>button,.frame-action{transition:none}}
 }

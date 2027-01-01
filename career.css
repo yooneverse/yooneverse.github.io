@@ -87,3 +87,14 @@ footer{display:flex;justify-content:space-between;gap:25px;padding-block:28px 38
 @media(max-width:380px){.flow ol{grid-template-columns:1fr;gap:16px}.flow li+li:before{display:none}.flow li{padding-top:14px;border-top:1px solid #d4dfcc}.flow li:first-child{padding-top:0;border:0}.flow li>span{display:inline-block;margin-right:9px}.flow b{display:inline-block}.flow small{margin:5px 0 0 24px}.work-scope li{display:block}.work-scope span{display:block;text-align:left;margin-top:5px}.metrics b{font-size:19px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{header,.jump,.record-link,footer{display:none}body{background:#fff}.wrap{width:100%}.job{break-before:page}.intro{padding-top:0}.chapter,.background{break-inside:avoid}h1{font-size:35px}.job h2{font-size:27px}}
+
+/* Slate accents connect the work record to the graphite portfolio. */
+:root{--ink:#2c3440;--dim:#707985;--line:#d9dee5;--accent:#4d607d}
+a:focus-visible{outline-color:#687d9c}::selection{background:#dce4ef;color:#25354c}
+.eyebrow,.back,.job-meta,.job-scope,.chapter-label>span,.routine h3,.routine p{color:#737e8d}
+.intro-copy,.jump,.job-title p,.chapter-content>p{color:#596777}
+strong{color:#344964;background-image:linear-gradient(transparent 77%,#e1e7f0 77%)}
+figure{background:#eef1f6;border-color:#95a5bc}figcaption{color:#455a76}
+.decision-top{background:#fafbfe;border-color:#d1dbe9}.decision li p,.flow small{color:#65758a}
+.decision li:before{background:#7d90ad;border-color:#eef1f6}.decision ol{border-color:#afbdcf}
+.record-link,.purchase-line{color:#4c6384}.evidence{border-color:#c0ccdc}

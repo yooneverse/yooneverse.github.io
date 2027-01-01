@@ -27,7 +27,9 @@
   if(!force&&r.top<innerHeight&&r.bottom>0&&engaged)return;
   counts=pending;pending=null;
   const focused=document.activeElement;
-  for(const i of sorted(order))tiles.append(tiles.querySelector('[data-index="'+i+'"]'));
+  for(const i of sorted(order)){
+   const tile=tiles.querySelector('[data-index="'+i+'"]');if(tile)tiles.append(tile);
+  }
   filter(category);
   if(focused?.classList.contains('tile'))focused.focus({preventScroll:true});
  }
@@ -70,10 +72,10 @@
    accumulated.set(current,(accumulated.get(current)||0)+Math.min(1000,Math.max(0,now-clock)));
    if(accumulated.get(current)>=8000){record(current);accumulated.set(current,0)}
   }
-  clock=now;running=!!current&&!document.hidden&&!q('#zoom').open;
+  clock=now;running=!!current&&!document.hidden&&!q('dialog[open]');
  }
  document.addEventListener('visibilitychange',tick);
- new MutationObserver(tick).observe(q('#zoom'),{attributes:true,attributeFilter:['open']});
+ new MutationObserver(tick).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
  setInterval(tick,500);tick();
 
  const field=document.createElement('div');field.className='field-world';field.setAttribute('aria-hidden','true');
@@ -116,7 +118,7 @@
  document.addEventListener('visibilitychange',schedule);
  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
  window.addEventListener('portfolio:navigate',e=>{
-  tick();current=e.detail.project;clock=performance.now();running=!!current&&!document.hidden&&!q('#zoom').open;
+  tick();current=e.detail.project;clock=performance.now();running=!!current&&!document.hidden&&!q('dialog[open]');
   if(!current&&!e.detail.restoring){engaged=false;apply(e.detail.target==='work')}
   schedule();
  });
