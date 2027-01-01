@@ -2199,3 +2199,80 @@ a:focus-visible,button:focus-visible{outline-color:#758bad}
 }
 @media(prefers-reduced-motion:reduce){#art .pictures figure>button,.frame-action{transition:none}}
 }
+
+@media screen{
+/* Real product screens sit beside the decisions they explain. */
+.screen-evidence{margin:30px 0 34px;padding:0;background:transparent;border:0;border-radius:0;min-width:0}
+.screen-heading{margin-bottom:27px}
+#reader .screen-heading>small{display:block;font:500 10px/1.5 Noto,Arial;letter-spacing:.08em;color:var(--dim);margin-bottom:9px}
+#reader .screen-heading h5{font-size:clamp(18px,1.55vw,23px);line-height:1.55;font-weight:650;letter-spacing:-.045em;color:var(--ink);margin:0}
+.evidence-body{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center;min-width:0}
+.screen-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;min-width:0}
+.screen-shots figure{margin:0;padding:0;min-width:0}
+.screen-preview{display:block;width:100%;padding:0;border:1px solid color-mix(in srgb,var(--accent) 18%,#ddd);border-radius:9px;overflow:hidden;background:#fff;cursor:zoom-in}
+.screen-preview img{display:block;width:100%;height:auto;max-width:100%;filter:none;object-fit:contain}
+#reader .screen-preview .screen-open{display:flex;gap:6px;align-items:center;justify-content:flex-end;padding:6px 9px;border-top:1px solid #e7e9ed;background:#fff;color:#667282;font:500 10px/1.5 Noto,Arial;letter-spacing:0;white-space:normal}
+.screen-open svg{width:12px;height:12px}
+#reader .screen-shots figcaption{font-size:11px;line-height:1.7;font-weight:500;color:var(--dim);letter-spacing:-.025em;text-align:left;margin:12px 0 0;text-wrap:pretty}
+.screen-decisions{list-style:none;padding:0;margin:0;min-width:0;display:grid;gap:25px}
+.screen-decisions li{padding-left:15px;border-left:2px solid color-mix(in srgb,var(--accent) 42%,transparent);min-width:0}
+#reader .screen-decisions h6{font-size:15px;line-height:1.6;font-weight:650;color:var(--accent);margin:0 0 9px;letter-spacing:-.035em;text-wrap:pretty}
+#reader .screen-decisions p{font-size:14px;line-height:1.9;color:var(--dim);margin:0;text-wrap:pretty}
+.evidence-single-phone .evidence-body{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);column-gap:35px}
+.evidence-single-phone .screen-shots{grid-template-columns:minmax(0,1fr);width:min(100%,235px);margin-inline:auto}
+.evidence-wide .evidence-body,.evidence-wide-pair .evidence-body{display:block}
+.evidence-wide .screen-shots{grid-template-columns:1fr}
+.evidence-wide .screen-decisions,.evidence-wide-pair .screen-decisions{margin-top:27px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:24px}
+.evidence-wide-pair .screen-shots{gap:21px}
+.evidence-wide .screen-preview,.evidence-wide-pair .screen-preview{border-radius:6px}
+.room-demo{margin-top:33px;border-block:1px solid var(--rule);padding-block:0 5px}
+.room-demo>summary{padding:17px 0;font-size:14px;line-height:1.7;font-weight:580;color:var(--accent)}
+.room-demo>summary:after{font-size:21px;color:var(--accent)}
+.room-demo .room{margin-top:14px;margin-bottom:15px}
+#zoom:has(.evidence-image)::backdrop{background:#131a25f2}
+#zoom #enlarged.evidence-image{display:block;background:transparent;width:auto;height:auto;max-width:84vw;max-height:83svh;filter:none}
+#zoom .evidence-image img{display:block;min-height:0;width:auto;height:auto;max-width:84vw;max-height:79svh;object-fit:contain;border-radius:3px;box-shadow:0 5px 40px #0003;mask:none}
+@media(min-width:801px) and (max-width:1100px){
+ .evidence-body{grid-template-columns:1fr;gap:25px}
+ .evidence-phones .screen-shots{width:min(100%,410px);margin-inline:auto}
+ .evidence-phones .screen-decisions{grid-template-columns:1fr 1fr;gap:18px}
+ .evidence-single-phone .evidence-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:25px}
+ #reader .screen-decisions p{font-size:13px}#reader .screen-decisions h6{font-size:14px}
+}
+@media(max-width:800px){
+ .evidence-body{gap:25px}
+ #reader .screen-decisions p{font-size:14px}
+}
+@media(max-width:600px){
+ .screen-evidence{padding:0;border-radius:0;margin-block:26px 29px}
+ .screen-heading{margin-bottom:21px}#reader .screen-heading h5{font-size:19px;line-height:1.5}
+ .evidence-body,.evidence-single-phone .evidence-body{display:block}
+ .screen-shots{gap:14px}.evidence-phones .screen-shots{width:100%}
+ .screen-decisions{margin-top:24px;gap:21px}#reader .screen-decisions h6{font-size:15px;margin-bottom:7px}
+ #reader .screen-decisions p{font-size:13px;line-height:1.9}
+ #reader .screen-shots figcaption{font-size:10px;margin-top:10px}
+ #reader .screen-preview .screen-open{padding:5px 7px;font-size:9px}
+ .evidence-single-phone .screen-shots{width:min(84%,235px)}
+ .evidence-wide-pair .screen-shots{grid-template-columns:1fr;gap:24px}
+ .evidence-wide .screen-decisions,.evidence-wide-pair .screen-decisions{grid-template-columns:1fr;margin-top:23px;gap:21px}
+ .screen-preview{border-radius:6px}
+ #zoom #enlarged.evidence-image{max-width:85vw;max-height:82svh}
+ #zoom .evidence-image img{max-width:85vw;max-height:76svh}
+}
+}
+
+@media screen{
+#busan .screen-heading{padding-top:22px;border-top:1px solid #7d9fc458}
+#busan .screen-preview{border-radius:11px;box-shadow:0 9px 24px #17375c0d}
+#sub .screen-heading{padding-top:22px;border-top:1px solid #bc8c4654}
+#sub .screen-preview{border-radius:6px;box-shadow:0 8px 24px #59330c0a}
+#art .screen-heading{padding-top:22px;border-top:1px solid #9a98aa5c}
+#art .screen-preview{border-radius:3px;box-shadow:none}
+.repository-link{display:flex;align-items:center;gap:15px;border-block:1px solid var(--rule);padding:22px 0;margin-top:38px;color:var(--accent)}
+.repository-link>svg:first-child{width:24px;height:24px;stroke-width:1.45}
+.repository-link>svg:last-child{margin-left:auto;width:19px;height:19px}
+.repository-link>span{display:block;min-width:0}
+.repository-link b{display:block;font-size:14px;line-height:1.6;font-weight:600}
+#reader .repository-link small{display:block;font-size:11px;line-height:1.8;color:var(--dim);font-weight:400;margin-top:3px}
+.repository-link:hover b{text-decoration:underline;text-underline-offset:5px}
+}

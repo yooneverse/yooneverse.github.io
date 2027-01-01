@@ -18,7 +18,7 @@ document.addEventListener('keydown', e => {
 });
 $('#save').onclick = () => window.print();
 const cards=$('#cards'), zoom=$('#zoom');
-let active,photoIndex;
+let active,photoIndex,activeScreens=null;
 const files={sub:['sub2.webp','sub5.webp','detective.png'],art:['art1.png'],park:['park1.png','park2.png','park3.png','park4.png'],busan:['busan1.webp','busan2.webp']};
 const source=(p,i)=>'assets/'+files[p.key][i];
 // Original example triptychs demonstrate the selection flow, separate from the actual service image.
@@ -271,6 +271,13 @@ function caseSteps(flow){
  if(!flow)return '';
  return '<figure class="case-flow"><figcaption>'+flow.title+'</figcaption><ol>'+flow.items.map(([title,detail],i)=>'<li><span>'+String(i+1).padStart(2,'0')+'</span><b>'+title+'</b><p>'+detail+'</p></li>').join('')+'</ol></figure>';
 }
+function screenEvidence(evidence){
+ if(!evidence)return '';
+ const shots=evidence.shots.map(s=>'<figure><button type="button" class="screen-preview" data-file="'+s.file+'" data-alt="'+s.alt+'" aria-label="'+s.alt+' 확대"><img src="assets/'+s.file+'" width="'+s.width+'" height="'+s.height+'" alt="'+s.alt+'" loading="lazy" decoding="async"><span class="screen-open">확대 보기 '+icon('expand')+'</span></button><figcaption>'+s.label+'</figcaption></figure>').join('');
+ const notes=evidence.notes.map(([title,text])=>'<li><h6>'+title+'</h6><p>'+text+'</p></li>').join('');
+ return '<section class="screen-evidence evidence-'+evidence.layout+'" aria-label="실제 화면과 설계 판단"><div class="screen-heading"><h5>'+evidence.title+'</h5></div><div class="evidence-body"><div class="screen-shots">'+shots+'</div><ul class="screen-decisions">'+notes+'</ul></div></section>';
+}
+
 function caseContent(p,j,id){
  if(id==='park-2')return guidepost(p);
  const item=p.sections[j];
@@ -280,8 +287,9 @@ function caseContent(p,j,id){
  const table=item.rows?detailsList(item.rows):item.channel?channelRecord(item.channel):'';
  const next=item.next?'<a class="related-record" href="#'+item.next[0]+'"><div><small>'+item.next[1]+'</small><b>'+item.next[2]+'</b></div>'+icon('arrow')+'</a>':'';
  const note=item.aside?'<aside class="takeaway"><b>'+item.aside[0]+'</b><p>'+item.aside[1]+'</p></aside>':'';
- const media=id==='sub-2'?photos(p):'';
- return body+media+table+caseSteps(item.steps)+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+next;
+ const media=screenEvidence(item.evidence);
+ const demo=id==='art-2'?'<details class="room-demo" id="art-explore"><summary>작품을 고르는 흐름 체험</summary>'+galleryRoom()+'</details>':'';
+ return body+media+table+caseSteps(item.steps)+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+demo+next;
 }
 function narrative(p){
  const order=p.order||p.story.map((_,n)=>n+1);
@@ -443,8 +451,8 @@ function detailView(p,i){
  '<div class="visual" '+(p.key==='busan'?'data-view="0"':['sub','art','park'].includes(p.key)?'':'aria-hidden="true"')+'>'+illustration(p)+'</div></div></div>';
  const facts='<dl class="facts"><div><dt>'+(p.when.includes('프로젝트')?'구성':'기간')+'</dt><dd>'+period.replace(' / ','<br>')+'</dd></div><div><dt>맡은 일</dt><dd>'+p.role.replace(' · ','<br class="fact-break"><i class="fact-sep"> · </i>')+'</dd></div><div class="case-result"><dt>결과</dt><dd>'+resultCues(p)+'</dd></div></dl>';
  const {index,rows}=narrative(p);
- const choices=toolPanel(p);
- const media=p.key==='sub'?'':p.key==='art'?galleryRoom():p.key==='ops'?simulation():p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos&&p.key!=='art'?photos(p):processLine(p.key);
+ const choices=toolPanel(p)+(p.repository?'<a class="repository-link" href="'+p.repository+'" target="_blank" rel="noopener noreferrer" aria-label="'+names[i]+' GitHub 저장소 보기 · 새 창"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5m8-10 5 5-5 5m-3-13-2 16"/></svg><span><b>GitHub에서 프로젝트 보기</b><small>README · 구현 코드</small></span>'+icon('arrow')+'</a>':'');
+ const media=p.key==='sub'?'':p.key==='art'?'':p.key==='ops'?simulation():p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos&&p.key!=='art'?photos(p):processLine(p.key);
  return '<div class="reading">'+poster+'<div class="wrap article-wrap">'+facts+'<div class="story-grid">'+index+'<div class="story-body">'+media+rows+choices+'</div></div></div></div>';
 }
 order.forEach((i,pos)=>{
@@ -462,8 +470,12 @@ projects.forEach((p,i)=>{
  card.innerHTML=detailView(p,i)+
  '<div class="paper"><small>'+p.name+'</small><h3>'+p.title+'</h3><p>'+p.when+' · '+p.role+'</p><strong>'+p.result+'</strong>'+story(p)+photos(p,true)+'</div>';
  cards.append(card);
- card.querySelectorAll('.gallery button,.asset-preview').forEach(btn=>btn.onclick=()=>{active=p;showPhoto(Number(btn.dataset.index))});
+ card.querySelectorAll('.gallery button,.asset-preview').forEach(btn=>btn.onclick=()=>{active=p;activeScreens=null;showPhoto(Number(btn.dataset.index))});
+ const screenButtons=[...card.querySelectorAll('.screen-preview')];
+ screenButtons.forEach((btn,n)=>btn.onclick=()=>{active=p;activeScreens=screenButtons.map(b=>({src:'assets/'+b.dataset.file,alt:b.dataset.alt}));showPhoto(n)});
 });
+$('#art-explore').addEventListener('toggle',()=>{if($('#art-explore').open&&!$('#art-room .art-study'))displayStudies()});
+zoom.addEventListener('close',()=>{activeScreens=null});
 document.querySelectorAll('.sim button').forEach((b,i)=>b.onclick=()=>setCheck(i));
 setCheck(1);
 initDesk();
@@ -490,6 +502,7 @@ scope.forEach((btn,i)=>btn.onclick=()=>{
 });
 function route(hash,restore){
  const dest=document.getElementById(hash.slice(1))||$('#intro');
+ if(dest.closest('details'))dest.closest('details').open=true;
  const key=dest.closest('.case')?.id;
  selected=projects.findIndex(p=>p.key===key);
  const inner=selected!==-1;
@@ -500,7 +513,7 @@ function route(hash,restore){
  let target=dest;
  if(inner){
   reader.dataset.key=key;
-  if(key==='art'&&!$('#art-room .art-study'))displayStudies();
+  if(key==='art'&&$('#art-explore').open&&!$('#art-room .art-study'))displayStudies();
   if(!subset().includes(selected))filter(0);
   const list=subset(),n=list.indexOf(selected);
   $('#position').textContent=num(n+1)+' / '+num(list.length);
@@ -554,12 +567,12 @@ const bar=$('header');
 
 
 function showPhoto(i) {
-  const count=active.photos.length;
+  const count=activeScreens?activeScreens.length:active.photos.length;
   photoIndex=(i+count)%count;
-  const alt=active.photos[photoIndex];
-  $('#enlarged').className=active.key==='busan'?'device'+(photoIndex?' voice':''):'';
-  $('#enlarged').classList.toggle('hamster-photo',active.key==='sub' && photoIndex===2);
-  $('#zoom img').src = source(active,photoIndex);
+  const alt=activeScreens?activeScreens[photoIndex].alt:active.photos[photoIndex];
+  $('#enlarged').className=activeScreens?'evidence-image':active.key==='busan'?'device'+(photoIndex?' voice':''):'';
+  $('#enlarged').classList.toggle('hamster-photo',!activeScreens && active.key==='sub' && photoIndex===2);
+  $('#zoom img').src = activeScreens?activeScreens[photoIndex].src:source(active,photoIndex);
   $('#zoom img').alt = alt;
   $('#caption').textContent = alt+'　'+(photoIndex+1)+' / '+count;
   zoom.querySelectorAll('.prev,.next').forEach(el=>el.hidden=count<2);
