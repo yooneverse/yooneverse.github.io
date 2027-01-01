@@ -98,7 +98,9 @@
   sceneMotion.setAttribute('aria-pressed',String(off));sceneMotion.textContent=off?'움직임 켜기':'움직임 끄기';
   if(!document.body.classList.contains('in-case')){
    const center=(innerHeight+q('header').offsetHeight)/2;
+   const rectangles=chapters.map(chapter=>chapter.getBoundingClientRect()),bar=q('header').offsetHeight;
    chapters.forEach((chapter,i)=>{
+    chapter.inert=!!rectangles[i+1]&&rectangles[i+1].top<=bar+1&&getComputedStyle(chapter).position==='sticky';
     const r=chapter.getBoundingClientRect(),depth=clamp((center-r.top)/Math.max(1,r.height));
     illustrations[i].style.setProperty('--camera',off?'0':((depth-.5)*2).toFixed(4));
     illustrations[i].style.setProperty('--depth',off?'1':clamp(depth*1.5).toFixed(4));

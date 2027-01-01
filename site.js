@@ -473,7 +473,7 @@ function detailView(p,i){
  const period=p.when.includes('프로젝트')?p.when:p.key==='trip'?'2026.09 – 재직 중':p.when;
  const poster='<div class="poster"><div class="wrap poster-inner"><div class="poster-text"><div class="pretitle">'+kind+'<i></i>'+p.name.split(' · ')[0]+'</div><h2 tabindex="-1">'+name+'</h2><h3>'+tagline+'</h3><p>'+lead+'</p></div>'+
  '<div class="visual" '+(p.key==='busan'?'data-view="0"':['sub','art','park'].includes(p.key)?'':'aria-hidden="true"')+'>'+illustration(p)+'</div></div></div>';
- const facts='<dl class="facts"><div><dt>'+(p.when.includes('프로젝트')?'구성':'기간')+'</dt><dd>'+period.replace(' / ','<br>')+'</dd></div><div><dt>맡은 일</dt><dd>'+p.role.replace(' · ','<br class="fact-break"><i class="fact-sep"> · </i>')+skillCues(p)+'</dd></div><div class="case-result"><dt>결과</dt><dd>'+resultCues(p)+'</dd></div></dl>';
+ const facts='<dl class="facts"><div><dt>'+(p.when.includes('프로젝트')?'구성':'기간')+'</dt><dd>'+period.replace(' / ','<br>')+'</dd></div><div><dt>맡은 일</dt><dd>'+p.role.replace(' · ','<br class="fact-break"><i class="fact-sep"> · </i>')+'</dd></div><div class="case-result"><dt>결과</dt><dd>'+resultCues(p)+'</dd></div></dl>';
  const {index,rows}=narrative(p);
  const choices=toolPanel(p);
  const media=p.key==='sub'?'':p.key==='art'?galleryRoom():p.key==='ops'?simulation():p.key==='busan'?'<div class="trial"><strong>13일간 <em>200회 이상</em></strong><p>7인 팀의 A/B 테스트와 기능 테스트를 합한 횟수입니다. 음성으로 입력한 목적지와 실제 이동 경로를 함께 확인했습니다.</p></div>':p.photos&&p.key!=='art'?photos(p):processLine(p.key);
@@ -552,7 +552,10 @@ function route(hash,restore){
   window.scrollTo(0,restore.scroll);
   if(restore.tile)tiles.querySelector('[href="'+restore.tile+'"]')?.focus({preventScroll:true});
  }else if(target===reader||target.id==='intro'||target===main)window.scrollTo(0,0);
- else target.scrollIntoView({block:'start'});
+ else if(target.matches('.chapters article')){
+  const n=chapters.indexOf(target),before=chapters.slice(0,n).reduce((sum,item)=>sum+item.offsetHeight,0);
+  window.scrollTo(0,scrollY+feature.getBoundingClientRect().top+before-headerHeight());
+ }else target.scrollIntoView({block:'start'});
  window.dispatchEvent(new CustomEvent('portfolio:navigate',{detail:{project:key||null,target:dest.id,restoring:restore?.scroll!=null}}));
 }
 history.scrollRestoration='manual';
@@ -610,11 +613,12 @@ zoom.onkeydown = e=>{
 
 const intro=$('#intro'),stage=$('.stage-art'),pitch=$('#pitch'),jump=$('#explore');
 const slides=[
- ['김지윤　/　교육 운영 · 서비스 기획 · 업무 개선','<em>Flow</em><span>maker<i>.</i></span>','한 사람씩 이야기를 듣고,<br>각자가 잘할 수 있는 역할을 함께 찾습니다.','대표 프로젝트 보기','planning'],
- ['SSAFY　/　교육 운영','다섯 곳의 일정,<br><em>하나의 기준.</em>','캠퍼스마다 다른 방문 일정을 모아<br>출발 전 안내부터 현장 인증, 정산까지 조율했습니다.','필드트립 보기','trip'],
- ['애낌　/　기획 · 프론트엔드','매달 내는 구독료,<br><em>얼마나 아낄까?</em>','기존 요금과 혜택을 적용한 요금을 나란히 놓고<br>조건을 확인한 자리에서 바로 신청할 수 있게 했습니다.','애낌 보기','sub'],
- ['서울숲　/　프로젝트 리더','서울숲에서<br><em>고래를 만나다.</em>','고래를 따라 도착한 포토존에서<br>발밑의 작은 꽃을 지키는 이야기를 전했습니다.','서울숲 보기','park']
+ ['김지윤　/　운영 · 기획','<em>Flow</em><span>maker<i>.</i></span>','사람마다 다른 상황을 듣고,<br>함께 일할 수 있는 기준과 흐름을 만듭니다.','대표 프로젝트 보기','planning'],
+ ['SSAFY 필드트립　/　교육 운영','다섯 곳의 일정,<br><em>하나의 기준.</em>','현장을 떠난 뒤 다시 모으기 어려운 자료.<br>필요한 증빙과 참여 기준을 출발 전에 안내했습니다.','필드트립 보기','trip'],
+ ['부산이음길　/　PM · 안드로이드 개발','잘못 든 길을<br><em>되돌아오지 않도록.</em>','목적지와 경사를 출발 전에 확인하고,<br>팀원들과 직접 걸으며 음성 안내와 경로를 검증했습니다.','부산이음길 보기','busan'],
+ ['애낌　/　기획 · 프론트엔드','구독료의 행방,<br><em>탐정과 함께 찾다.</em>','잊은 결제와 놓친 혜택을 사건과 단서로 풀어<br>발표의 탐정 사무소를 실제 앱의 애니메이션으로 이었습니다.','애낌 보기','sub']
 ];
+const heroFacts=[null,['5개 캠퍼스','공통 가이드 · 현장 확인 · 정산'],['13일 · 200회+','7인 팀 A/B·기능 테스트'],['캠퍼스 3위','특화프로젝트 팀 우수상']];
 let scene=0,elapsed=0;
 const sceneButtons=[...document.querySelectorAll('.tracks-nav button')];
 const still=$('.still'), props=[...still.children];
@@ -627,7 +631,10 @@ function present(s){
  pitch.innerHTML='<h1>'+title+'</h1><p>'+text+'</p>';
  jump.href='#'+key;jump.firstChild.textContent=cta+' ';
  sceneButtons.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===scene));
- props.forEach((prop,i)=>{prop.inert=scene!==0&&scene!==i+1});
+ props.forEach(prop=>{const visible=scene===0?prop.dataset.heroKey!=='busan':prop.dataset.heroKey===key;prop.inert=!visible;prop.hidden=!visible});
+ const fact=heroFacts[scene],results=$('.hero-results');results.hidden=!fact;
+ results.innerHTML=fact?'<a href="#'+key+'"><strong>'+fact[0]+'</strong><span>'+fact[1]+'</span></a>':'';
+ intro.setAttribute('aria-label',scene===0?'김지윤 포트폴리오 소개':projects.find(p=>p.key===key)?.name+' 하이라이트');
 }
 present(0);
 sceneButtons.forEach((btn,i)=>btn.onclick=()=>present(i));
@@ -704,14 +711,13 @@ reduced.addEventListener('change',()=>{paused=reduced.matches;run()});
 const feature=$('.feature'), spread=$('.spread'), chapters=[...document.querySelectorAll('.chapters article')];
 const illustrations=[...spread.children],chapterButtons=[...document.querySelectorAll('.chapter-nav button')];
 const compact=matchMedia('(max-width:800px),(max-height:570px)');
-const sectionLinks=[...nav.querySelectorAll('a')];
+const sectionLinks=[...nav.querySelectorAll('a[href^="#"]')];
 const roots=sectionLinks.map(a=>$(a.hash));
 const lead=$('.lead'),headerHeight=()=>bar.offsetHeight;
 let pendingFrame=0;
 function alignStories(){
  illustrations.forEach((plate,i)=>{
-  if(compact.matches)chapters[i].prepend(plate);
-  else spread.append(plate);
+  chapters[i].prepend(plate);
  });
  scheduleScroll();
 }
@@ -832,7 +838,7 @@ function chooseScreen(index){
 function scheduleDemo(){
  clearTimeout(clockId);
  const onPage=shown&&selected===projects.indexOf(busan);
- const onHome=teaserShown&&selected<0&&!paused&&(compact.matches||feature.dataset.current==='2');
+ const onHome=teaserShown&&selected<0&&!paused&&feature.dataset.current===String(chapters.findIndex(ch=>ch.id==='fieldtest'));
  if(!document.hidden&&!zoom.open&&!previewPaused&&(onPage||onHome)){
   clockId=setTimeout(()=>{chooseScreen(1-screenNo);scheduleDemo()},4200);
  }
