@@ -2276,3 +2276,98 @@ a:focus-visible,button:focus-visible{outline-color:#758bad}
 #reader .repository-link small{display:block;font-size:11px;line-height:1.8;color:var(--dim);font-weight:400;margin-top:3px}
 .repository-link:hover b{text-decoration:underline;text-underline-offset:5px}
 }
+
+@media screen{
+/* Native frames keep source typography intact and clip away pre-existing handset surrounds. */
+.phone-unit{display:block;position:relative;width:100%;padding:2.5%;border:1px solid #4d5058;border-radius:11% / 5.2%;background:linear-gradient(125deg,#a3a7af 0%,#242830 4%,#656a74 20%,#101217 45%,#797e87 80%,#1b1e25);box-shadow:inset 0 0 0 1px #ffffff59,0 10px 28px #1522371c;isolation:isolate}
+.ui-viewport{position:relative;display:block;overflow:hidden;isolation:isolate;width:100%;background:#fff}
+.phone-display{border-radius:9.5% / 4.6%;box-shadow:0 0 0 1px #05070c;mask-image:linear-gradient(#fff,#fff)}
+body .ui-viewport>img,#zoom .ui-viewport>img{position:absolute;display:block;left:var(--ui-left);top:var(--ui-top);width:var(--ui-width);height:var(--ui-height);min-width:0;max-width:none;min-height:0;max-height:none;object-fit:fill;filter:none;rotate:none;translate:none;scale:none;transform:none;mask:none;border-radius:0;margin:0}
+.phone-unit:before,.phone-unit:after{content:'';position:absolute;width:1%;border-radius:2px;background:linear-gradient(#91959c,#272b34);z-index:-1}
+.phone-unit:before{left:-.8%;top:20%;height:12%}.phone-unit:after{right:-.8%;top:30%;height:9%}
+.phone-camera{position:absolute;z-index:4;width:2.4%;aspect-ratio:1;left:48.8%;top:1.8%;border-radius:50%;background:#10141b;box-shadow:0 0 0 .6px #9ba3b86b;pointer-events:none}
+.ui-mark{position:absolute;display:block;z-index:3;border:1.5px solid var(--accent,#566e91);box-shadow:0 0 0 1.5px #ffffffb3;border-radius:5px;pointer-events:none}
+.phone-unit .ui-mark{background:transparent}
+.screen-open,.frame-action{display:none!important}
+
+/* Each mobile study gets room for one handset and readable, always-visible source details. */
+.mobile-studies{display:grid;gap:62px}
+.mobile-study{display:grid;grid-template-columns:minmax(225px,.88fr) minmax(0,1.35fr);gap:34px;align-items:center;min-width:0}
+.screen-context{min-width:0;margin:0;padding:0}
+.mobile-study .screen-context{width:100%;max-width:290px;margin-inline:auto;align-self:start}
+#reader .screen-preview.mobile-preview{display:block;width:100%;border:0;background:transparent;padding:0;overflow:visible;border-radius:0;box-shadow:none}
+.mobile-preview .phone-unit{transition:filter .2s}
+.mobile-preview:is(:hover,:focus-visible) .phone-unit{filter:brightness(1.015)}
+#reader .screen-context figcaption{font:450 11px/1.8 Noto,Arial;letter-spacing:-.02em;color:var(--dim);text-align:left;margin:15px 0 0;text-wrap:pretty}
+.screen-insight{display:grid;gap:31px;min-width:0}
+.focus-point,.decision-note{min-width:0;margin:0}
+#reader :is(.focus-point,.decision-note)>h6{font:650 16px/1.65 Arial,Noto;letter-spacing:-.035em;color:var(--accent);margin:0 0 14px;text-wrap:pretty}
+.focus-images{display:grid;gap:15px;min-width:0;margin-bottom:18px}
+.screen-region{border-radius:5px;box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 16%,#ddd),0 6px 20px #17283e08}
+#reader :is(.focus-point,.decision-note)>p{font:400 14px/1.9 Arial,Noto;letter-spacing:-.035em;color:var(--dim);text-wrap:pretty;margin:0}
+.decision-note{padding-left:17px;border-left:2px solid color-mix(in srgb,var(--accent) 43%,transparent)}
+.web-insights{display:grid;grid-template-columns:1fr;gap:26px;margin-top:30px}
+.web-insights .focus-images{max-width:620px}
+.web-insights .decision-note{max-width:49em}
+.evidence-wide-pair .screen-shots{grid-template-columns:1fr;gap:30px}
+
+/* Existing main compositions retain their positions and transforms. */
+#intro .phone>.phone-unit{width:100%;box-shadow:none}
+#intro .phone .ui-viewport>img{filter:none}
+#intro .hero-busan{aspect-ratio:.477}
+#intro .hero-busan>.phone-unit{width:100%;box-shadow:none}
+.sub-app{aspect-ratio:.516;object-fit:initial}
+.sub-app>.phone-unit{width:100%;box-shadow:none}
+body .device>img,#zoom .device>img,body .device.voice>img,#zoom .device.voice>img{inset:0;width:100%;height:100%;object-fit:fill;transform:none}
+.second-phone .glass>img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;border-radius:0}
+
+/* Viewer uses the same single frame; reading does not depend on opening it. */
+#zoom #enlarged.mobile-modal{max-width:80vw;max-height:80svh;width:min(72vw,calc(74svh * .49));height:auto;margin:auto;background:transparent;filter:none}
+#zoom .mobile-modal>.phone-unit{width:100%}
+#zoom .mobile-modal .phone-display>img{min-height:0;max-height:none;max-width:none}
+.legacy-anchor{display:block;height:0;scroll-margin-top:100px;outline:0}
+.choice-records{margin-top:38px;border-top:1px solid var(--rule);padding-top:31px;scroll-margin-top:110px;outline:0}
+.choice-records>h4{font-size:19px;font-weight:630;line-height:1.5;margin:0 0 30px;color:var(--ink)}
+.choice-records article+article{padding-top:28px;margin-top:29px;border-top:1px solid var(--rule)}
+.choice-records h5{font-size:clamp(18px,1.5vw,22px);font-weight:630;line-height:1.55;color:var(--accent);letter-spacing:-.045em;margin:0 0 17px;text-wrap:pretty}
+.choice-records p{font-size:15px;line-height:1.9;color:var(--dim);max-width:48em;text-wrap:pretty;margin:0}
+.choice-records p+p{margin-top:13px;color:var(--ink)}
+@media(max-width:1100px) and (min-width:801px){
+ .mobile-study{grid-template-columns:minmax(180px,.8fr) minmax(0,1fr);gap:25px}
+ .mobile-study .screen-context{max-width:235px}
+ #reader :is(.focus-point,.decision-note)>h6{font-size:15px}#reader :is(.focus-point,.decision-note)>p{font-size:13px}
+}
+@media(max-width:800px){.mobile-study{grid-template-columns:minmax(220px,.9fr) minmax(0,1.2fr);gap:30px}}
+@media(max-width:600px){
+ .mobile-studies{gap:46px}.mobile-study{grid-template-columns:1fr;gap:27px}
+ .mobile-study .screen-context{width:min(88%,310px);max-width:none;margin-inline:auto}
+ .screen-insight{gap:27px}.focus-images{gap:12px;margin-bottom:16px}
+ #reader :is(.focus-point,.decision-note)>h6{font-size:16px;margin-bottom:13px}
+ #reader :is(.focus-point,.decision-note)>p{font-size:14px;line-height:1.9}
+ #reader .screen-context figcaption{font-size:10px;margin-top:13px}
+ .screen-region{border-radius:4px}
+ .evidence-wide-pair .screen-shots{gap:24px}
+ .choice-records{padding-top:25px}.choice-records>h4{font-size:18px;margin-bottom:25px}.choice-records h5{font-size:18px}
+ .choice-records p{font-size:14px}
+ #zoom #enlarged.mobile-modal{width:min(77vw,calc(72svh * .49));max-height:78svh}
+}
+@media(prefers-reduced-motion:reduce){.mobile-preview .phone-unit{transition:none}}
+}
+
+@media screen{
+.mobile-study{grid-template-columns:minmax(300px,1.05fr) minmax(0,1fr);gap:43px;align-items:center}
+.mobile-study .screen-context{max-width:365px}
+.ui-pin{position:absolute;left:1.2%;z-index:4;transform:translateY(-50%);width:23px;height:23px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:var(--accent);color:#fff;font:600 10px/1 Arial;letter-spacing:0;box-shadow:0 1px 5px #17203222;pointer-events:none}
+.screen-insight{gap:34px}
+.decision-note{position:relative;padding-left:0;border:0}
+.pointed-note:before{content:'';position:absolute;width:25px;height:1px;background:var(--case-line);left:-35px;top:13px}
+#reader .decision-number{display:inline-grid;vertical-align:middle;place-items:center;width:23px;height:23px;margin-right:9px;border:1px solid var(--case-line);border-radius:50%;font:600 10px/1 Arial;letter-spacing:0;color:var(--accent)}
+#reader .decision-note>h6{font-size:16px;line-height:1.65;margin-bottom:16px}
+#reader .decision-note>p{font-size:15px;line-height:1.95}
+.web-insights{grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:28px}
+@media(min-width:801px) and (max-width:1100px){.mobile-study{grid-template-columns:minmax(230px,1fr) minmax(0,1fr);gap:29px}.mobile-study .screen-context{max-width:300px}.pointed-note:before{left:-24px;width:17px}#reader .decision-note>p{font-size:14px}}
+@media(max-width:800px){.mobile-study{grid-template-columns:minmax(270px,1fr) minmax(0,1fr);gap:32px}}
+@media(max-width:600px){.mobile-study{grid-template-columns:1fr;gap:26px}.mobile-study .screen-context{width:min(100%,350px);max-width:none}.pointed-note:before{display:none}#reader .decision-note>h6{font-size:16px}#reader .decision-note>p{font-size:14px}.web-insights{grid-template-columns:1fr}}
+}
+
+@media screen{.pointed-note:before{display:none}@media(min-width:601px){.evidence-wide-pair .screen-shots{grid-template-columns:repeat(2,minmax(0,1fr))}}}
