@@ -4,7 +4,7 @@
  const q=s=>document.querySelector(s),clamp=n=>Math.min(1,Math.max(0,n));
  const readJSON=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
  const saveJSON=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch{return false}};
- try{localStorage.removeItem('portfolio:last-read');localStorage.removeItem('portfolio:sort')}catch{}
+ try{localStorage.removeItem('portfolio:last-read');localStorage.removeItem('portfolio:sort');localStorage.removeItem('portfolio:sort:v22')}catch{}
  const API='https://countapi.mileshilliard.com/api/v1/',prefix='yooneverse_portfolio_read_v1_';
  let counts=null,pending=null,loading=false,engaged=false,lastAttempt=0;
  for(const event of ['pointerdown','pointermove','focusin'])tiles.addEventListener(event,()=>{engaged=true},{passive:true});
