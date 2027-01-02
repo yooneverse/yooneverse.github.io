@@ -305,6 +305,19 @@ function contributionFocus(focus){
  return '<aside class="contribution-focus" aria-label="직접 맡은 기여"><small>'+focus.eyebrow+'</small><dl>'+focus.items.map(([label,text])=>'<div><dt>'+label+'</dt><dd>'+text+'</dd></div>').join('')+'</dl><p>'+focus.foot+'</p></aside>';
 }
 
+function mapBuildRecord(){
+ const drawings=[
+  '<circle cx="31" cy="35" r="5"/><circle cx="103" cy="22" r="5"/><circle cx="160" cy="55" r="5"/><circle cx="68" cy="76" r="5"/><circle cx="179" cy="17" r="5"/>',
+  '<path class="map-grid" d="M12 25h179M12 68h179M42 8v78M126 8v78"/><path class="map-old" d="M42 68l84-43h54"/><path class="map-edit" d="M42 68V25h138"/><circle cx="42" cy="68" r="4"/><circle cx="180" cy="25" r="4"/>',
+  '<path class="map-grid" d="M12 26h179M12 64h179"/><path class="map-walk" d="M12 15h179"/><path class="map-crossing" d="M72 31v28M82 31v28M92 31v28M102 31v28"/><path class="map-width" d="M155 28v34m-4-30 4-4 4 4m-8 26 4 4 4-4"/>'
+ ];
+ const steps=[['POI 구축','배리어프리 지도에 필요한 POI를 하나씩 구축했습니다.'],['오류 대조·수정','기존 지도의 잘못된 정보를 확인하고 바로잡았습니다.'],['보행 정보 정제','로드뷰로 횡단보도·노란색 보도 위치를 대조하고 도로 폭을 정제했습니다.']];
+ return '<figure class="map-build-record"><figcaption>지도 데이터를 만든 순서</figcaption><ol>'+steps.map(([title,text],i)=>'<li><svg viewBox="0 0 205 92" aria-hidden="true">'+drawings[i]+'</svg><h5>'+title+'</h5><p>'+text+'</p></li>').join('')+'</ol></figure>';
+}
+function mobilityRouteRecord(){
+ return '<figure class="mobility-route-record"><figcaption>이용 유형을 경로의 조건으로</figcaption><div class="mobility-layout"><div class="mobility-source">'+mobileView('ieumgil-type.webp',720,1560,'저시력자와 보행약자로 구분하는 실제 이용 유형 선택 화면')+'</div><div class="mobility-branches"><p>휠체어도 하나로 묶지 않고</p><ul><li>전동휠체어</li><li>수동휠체어</li><li>일반 보행약자</li></ul><p>정제한 지도 정보와 각 이동 조건을<br>경로 설계에 반영</p></div></div></figure>';
+}
+
 function caseContent(p,j,id){
  if(id==='park-2')return guidepost(p);
  const item=p.sections[j];
@@ -316,7 +329,7 @@ function caseContent(p,j,id){
  const note=item.aside?'<aside class="takeaway"><b>'+item.aside[0]+'</b><p>'+item.aside[1]+'</p></aside>':'';
  const media=screenEvidence(item.evidence);
  const demo=id==='art-2'?'<details class="room-demo" id="art-explore"><summary>작품을 고르는 흐름 체험</summary>'+galleryRoom()+'</details>':'';
- return body+contributionFocus(item.focus)+media+table+caseSteps(item.steps)+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+demo+next;
+ return body+(item.mapBuild?mapBuildRecord():'')+(item.mobilityRoutes?mobilityRouteRecord():'')+contributionFocus(item.focus)+media+table+caseSteps(item.steps)+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+demo+next;
 }
 function narrative(p){
  const order=p.order||p.story.map((_,n)=>n+1);
@@ -348,7 +361,7 @@ const names=['SSAFY 필드트립','카카오 지도','부산이음길','애낌',
 const captions=[
  "정산 자료를 다시 받기 어려워 <strong>안내를 출발 전으로</strong> 옮겼습니다. 캠퍼스별 일정을 모아 안내 시점을 맞췄습니다.",
  "빈 주소만으로 폐업과 이전을 구분할 수 없어, <strong>판단에 필요한 확인 순서</strong>를 가이드로 남겼습니다.",
- "길을 잘못 든 뒤 돌아오지 않도록 <strong>출발 전에 목적지와 경사를 확인</strong>하게 하고, 팀원들과 직접 걸어 검증했습니다.",
+ "<strong>POI부터 배리어프리 지도를 구축</strong>하고, 이동 유형과 손 사용 조건에 맞춰 경로·기능을 설계했습니다.",
  "요금 화면을 보고도 다시 검색하는 질문이 남아, <strong>비교한 자리에서 조건 확인과 신청까지</strong> 이어지게 했습니다.",
  "발밑의 꽃을 돌아보게 하고 싶어, <strong>고래를 따라 사진을 찍는 경험 안에 공원 예절</strong>을 담았습니다.",
  "모두 같은 날 모이기 어려워, <strong>일정이 겹치는 2~3명이 함께 취재</strong>하고 공동 기사를 쓰도록 조정했습니다.",
@@ -417,7 +430,7 @@ function processLine(key){
 const editions={
  trip:['SSAFY 필드트립','정산이 끝나려면, 안내는 출발 전에.','교육 운영','전국 5개 캠퍼스','공통 가이드 작성 · 현장 운영 · 정산 확인'],
  map:['카카오 지도','폐업과 이전을 가르는, 확인 순서를 남기다.','데이터 운영','1주 → 3일','신규 담당자 인수인계 기간 단축'],
- busan:['부산이음길','되돌아오지 않도록, 목적지와 경사를 출발 전에.','자율 프로젝트','SSAFY Best Member','자율 프로젝트 개인 수상 · 역할 재조정 후 일정 내 완료'],
+ busan:['부산이음길','갈 수 있는 길을 위해, 지도부터 다시 만들었습니다.','자율 프로젝트','SSAFY Best Member','자율 프로젝트 개인 수상 · 역할 재조정 후 일정 내 완료'],
  sub:['애낌','다시 검색하지 않도록, 요금 비교부터 신청까지 한곳에.','특화프로젝트','SSAFY Best Member','특화프로젝트 개인 수상 · 팀 우수상(캠퍼스 3위)'],
  park:['서울숲 길찾기','고래를 따라간 포토존에서, 발밑의 꽃을 돌아보게.','공공 서비스 디자인','서울특별시장상 창의상','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
  press:['울림 17기','모두 모이기 어려워, 같은 날 가능한 2~3명을 묶었습니다.','기자단 운영','공동 기사 마감 준수','2~3인 공동 취재 · 차기 기수 선발 면접관'],
@@ -632,7 +645,7 @@ const intro=$('#intro'),stage=$('.stage-art'),pitch=$('#pitch'),jump=$('#explore
 const slides=[
  ['김지윤　/　운영 · 기획','<em>Flow</em><span>maker<i>.</i></span>','사람마다 다른 상황을 듣고,<br>함께 일할 수 있는 기준과 흐름을 만듭니다.','대표 프로젝트 보기','planning'],
  ['SSAFY 필드트립　/　교육 운영','다섯 곳의 일정,<br><em>하나의 기준.</em>','현장을 떠난 뒤 다시 모으기 어려운 자료.<br>필요한 증빙과 참여 기준을 출발 전에 안내했습니다.','필드트립 보기','trip'],
- ['부산이음길　/　PM · 안드로이드 개발','잘못 든 길을<br><em>되돌아오지 않도록.</em>','목적지와 경사를 출발 전에 확인하고,<br>팀원들과 직접 걸으며 음성 안내와 경로를 검증했습니다.','부산이음길 보기','busan'],
+ ['부산이음길　/　지도 구축 · 기능 설계','갈 수 있는 길의 출발점,<br><em>지도부터 다시.</em>','POI·도로 폭·보도 위치를 정제하고,<br>이동 조건과 손 사용 상황에 맞춰 경로와 기능을 설계했습니다.','부산이음길 보기','busan'],
  ['애낌　/　기획 · 프론트엔드','구독료의 행방,<br><em>탐정과 함께 찾다.</em>','잊은 결제와 놓친 혜택을 사건과 단서로 풀어<br>발표의 탐정 사무소를 실제 앱의 애니메이션으로 이었습니다.','애낌 보기','sub']
 ];
 const heroFacts=[null,['5개 캠퍼스','공통 가이드 · 현장 확인 · 정산'],['13일 · 200회+','7인 팀 A/B·기능 테스트'],['캠퍼스 3위','특화프로젝트 팀 우수상']];
