@@ -2524,3 +2524,24 @@ body .device>img,#zoom .device>img,body .device.voice>img,#zoom .device.voice>im
  #reader .paired-study .decision-note>p{font-size:13px;line-height:1.85}
 }
 }
+
+/* Reading order: a decision first, evidence next, implementation last. */
+@media screen {
+ #intro[data-scene="0"] #pitch h1{font:700 clamp(28px,2.68vw,45px)/1.52 Noto,Arial,sans-serif;letter-spacing:-.058em;margin:25px 0 23px;text-wrap:initial}
+ #intro[data-scene="0"] #pitch h1 .identity-line{display:block}
+ #intro[data-scene="0"] #pitch h1 em{display:inline;font:inherit;letter-spacing:inherit;margin:0;color:var(--accent)}
+ #intro[data-scene="0"] #pitch>p{font-size:clamp(14px,1.15vw,17px);font-weight:400;line-height:1.85;color:#bec4d0;text-wrap:initial}
+ #reader .note>.case-premise{font-size:clamp(17px,1.35vw,20px);line-height:1.85;color:var(--ink);margin:17px 0 23px;text-wrap:pretty;max-width:48em}
+ #reader .case-implementation{display:block;margin:23px 0 0;padding:0;max-width:50em}
+ #reader .case-implementation>p{font-size:clamp(15px,1.14vw,17px);color:var(--dim);line-height:1.9;text-wrap:pretty}
+ #reader .note>.case-implementation{margin-bottom:20px}
+ #reader .note>div:first-child{position:relative}
+ #reader .note>div:first-child:after{content:'';position:absolute;bottom:-8px;left:0;height:1px;width:56px;background:var(--accent);opacity:.2;transform:scaleX(.35);transform-origin:left;transition:transform .5s ease,opacity .5s ease;pointer-events:none}
+ #reader .note.reading-focus>div:first-child:after{transform:scaleX(1);opacity:.8}
+ @media(max-width:800px){#intro[data-scene="0"] #pitch h1{font-size:clamp(25px,3.05vw,33px)}#reader .case-implementation>p{font-size:15px}}
+ @media(max-width:690px){#intro[data-scene="0"] #pitch h1{font-size:clamp(23px,6vw,34px);line-height:1.52;margin:17px 0}#intro[data-scene="0"] #pitch>p{font-size:13px;line-height:1.8}#reader .note>.case-premise{font-size:16px;line-height:1.85;margin-bottom:22px}}
+ @media(prefers-reduced-motion:reduce){#reader .note>div:first-child:after{transition:none;transform:none}}
+ @media print{.case-implementation{display:block}.note>div:first-child:after{display:none}}
+}
+
+@media screen{.scene-paused #reader .note>div:first-child:after{transition:none}}

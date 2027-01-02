@@ -1,3 +1,26 @@
+const portfolioIdentity = {
+  "tag": "김지윤　/　운영 · 기획",
+  "title": "<span class=\"identity-line\">사람마다 다른 상황을 듣고,</span><span class=\"identity-line\">함께 일할 수 있는</span><span class=\"identity-line\"><em>기준과 흐름</em>을 만듭니다.</span>",
+  "text": "현장의 질문을 정리하고,<br>팀이 다음 행동을 선택할 수 있게.",
+  "cta": "대표 프로젝트 보기",
+  "target": "planning",
+  "featured": [
+    "trip",
+    "busan",
+    "sub"
+  ],
+  "order": [
+    "trip",
+    "map",
+    "press",
+    "sub",
+    "busan",
+    "park",
+    "ops",
+    "art"
+  ]
+};
+
 const projects = [
   {
     "key": "trip",
@@ -84,7 +107,40 @@ const projects = [
         }
       }
     },
-    "decisions": []
+    "decisions": [],
+    "scan": {
+      "keywords": [
+        "운영 기준 표준화",
+        "일정 조율",
+        "정산 검증"
+      ],
+      "value": "5개 캠퍼스",
+      "label": "전국 공통 운영 가이드 배포",
+      "detail": "현장 운영 · 참여 확인 · 정산 검토",
+      "cardEm": "5개 캠퍼스"
+    },
+    "hero": {
+      "tag": "SSAFY 필드트립　/　운영",
+      "title": "다섯 곳의 일정,<br><em>하나의 기준.</em>",
+      "text": "현장을 떠난 뒤 다시 모으기 어려운 자료.<br>필요한 증빙과 참여 기준을 출발 전에 안내했습니다.",
+      "cta": "필드트립 보기",
+      "fact": [
+        "5개 캠퍼스",
+        "공통 가이드 · 현장 확인 · 정산"
+      ]
+    },
+    "presentation": {
+      "name": "SSAFY 필드트립",
+      "caption": "정산 자료를 다시 받기 어려워 <strong>안내를 출발 전으로</strong> 옮겼습니다. 캠퍼스별 일정을 모아 안내 시점을 맞췄습니다.",
+      "contribution": {
+        "role": "교육 운영 · 필드트립 주 담당자",
+        "result": "5개 캠퍼스 공통 가이드 배포"
+      },
+      "tagline": "정산이 끝나려면, 안내는 출발 전에.",
+      "kind": "교육 운영",
+      "outcome": "전국 5개 캠퍼스",
+      "outcomeCaption": "공통 가이드 작성 · 현장 운영 · 정산 확인"
+    }
   },
   {
     "key": "map",
@@ -163,7 +219,40 @@ const projects = [
         }
       }
     },
-    "decisions": []
+    "decisions": [],
+    "scan": {
+      "keywords": [
+        "데이터 검수",
+        "업무 표준화",
+        "온보딩 개선"
+      ],
+      "value": "1주 → 3일",
+      "label": "신규 담당자 인수인계 기간 단축",
+      "detail": "",
+      "support": [
+        [
+          "250건+",
+          "월평균 장소 검수"
+        ],
+        [
+          "11가지",
+          "반복 오류 유형"
+        ]
+      ],
+      "cardEm": "1주 → 3일"
+    },
+    "presentation": {
+      "name": "카카오 지도",
+      "caption": "빈 주소만으로 폐업과 이전을 구분할 수 없어, <strong>판단에 필요한 확인 순서</strong>를 가이드로 남겼습니다.",
+      "contribution": {
+        "role": "장소 데이터 운영 지원",
+        "result": "신규 담당자 인수인계 1주 → 3일"
+      },
+      "tagline": "폐업과 이전을 가르는, 확인 순서를 남기다.",
+      "kind": "데이터 운영",
+      "outcome": "1주 → 3일",
+      "outcomeCaption": "신규 담당자 인수인계 기간 단축"
+    }
   },
   {
     "key": "busan",
@@ -401,7 +490,40 @@ const projects = [
         "context": "앱이 목적지를 말해 주는 TTS와, 사용자가 초점을 옮기며 화면을 읽는 TalkBack은 확인해야 할 경로가 달랐습니다.",
         "decision": "TalkBack으로 이용 유형 선택부터 목적지 확인까지 읽기·초점 순서를 점검했습니다. 앱의 음성 안내는 실제 보행 경로와 대조해 확인했습니다. 목소리로 호출하고 도움을 받을 수 있게 설계했습니다."
       }
-    ]
+    ],
+    "scan": {
+      "keywords": [
+        "프로젝트 관리",
+        "접근성 설계",
+        "현장 검증"
+      ],
+      "value": "200회 이상",
+      "label": "13일간 팀 A/B·기능 테스트",
+      "detail": "SSAFY Best Member · 자율 프로젝트 개인 수상 · 역할 재조정 후 일정 내 완료",
+      "cardEm": "200회 이상"
+    },
+    "hero": {
+      "tag": "부산이음길　/　지도 구축 · 기능 설계",
+      "title": "갈 수 있는 길의 출발점,<br><em>지도부터 다시.</em>",
+      "text": "POI·도로 폭·보도 위치를 정제하고,<br>이동 조건과 손 사용 상황에 맞춰 경로와 기능을 설계했습니다.",
+      "cta": "부산이음길 보기",
+      "fact": [
+        "13일 · 200회+",
+        "7인 팀 A/B·기능 테스트"
+      ]
+    },
+    "presentation": {
+      "name": "부산이음길",
+      "caption": "<strong>POI부터 배리어프리 지도를 구축</strong>하고, 이동 유형과 손 사용 조건에 맞춰 경로·기능을 설계했습니다.",
+      "contribution": {
+        "role": "팀장 · PM · 안드로이드 개발",
+        "result": "일정 내 완료 · 13일간 팀 테스트 200회 이상"
+      },
+      "tagline": "갈 수 있는 길을 위해, 지도부터 다시 만들었습니다.",
+      "kind": "자율 프로젝트",
+      "outcome": "SSAFY Best Member",
+      "outcomeCaption": "자율 프로젝트 개인 수상 · 역할 재조정 후 일정 내 완료"
+    }
   },
   {
     "key": "sub",
@@ -731,7 +853,40 @@ const projects = [
         "context": "연동 문서에서는 04시에 체크인 후보를 선정하고 09시에 발송했습니다. 후보 생성과 사용자에게 전달된 시점 사이에 차이가 있었습니다.",
         "decision": "백엔드는 발송 완료 건만 목록에 내려주도록 처리했습니다. 프론트엔드는 그 응답 계약을 기준으로 알림함·배지를 연결하고, 알림의 참조 구독으로 체크인 화면을 열었습니다. 후보 선정·발송 배치는 백엔드의 구현 범위였습니다."
       }
-    ]
+    ],
+    "scan": {
+      "keywords": [
+        "서비스 기획",
+        "프론트엔드",
+        "업무 자동화"
+      ],
+      "value": "캠퍼스 3위",
+      "label": "팀 우수상",
+      "detail": "SSAFY Best Member · 특화프로젝트 개인 수상",
+      "cardEm": "캠퍼스 3위"
+    },
+    "hero": {
+      "tag": "애낌　/　기획 · 프론트엔드",
+      "title": "구독료의 행방,<br><em>탐정과 함께 찾다.</em>",
+      "text": "잊은 결제와 놓친 혜택을 사건과 단서로 풀어<br>발표의 탐정 사무소를 실제 앱의 애니메이션으로 이었습니다.",
+      "cta": "애낌 보기",
+      "fact": [
+        "캠퍼스 3위",
+        "특화프로젝트 팀 우수상"
+      ]
+    },
+    "presentation": {
+      "name": "애낌",
+      "caption": "요금 화면을 보고도 다시 검색하는 질문이 남아, <strong>비교한 자리에서 조건 확인과 신청까지</strong> 이어지게 했습니다.",
+      "contribution": {
+        "role": "서비스 기획 · 프론트엔드 개발",
+        "result": "SSAFY Best Member · 팀 우수상(캠퍼스 3위)"
+      },
+      "tagline": "쓴 시간과 새는 돈을 보고, 구독을 다시 판단하도록.",
+      "kind": "특화프로젝트",
+      "outcome": "SSAFY Best Member",
+      "outcomeCaption": "특화프로젝트 개인 수상 · 팀 우수상(캠퍼스 3위)"
+    }
   },
   {
     "key": "park",
@@ -791,6 +946,12 @@ const projects = [
           ]
         ]
       },
+      "2": {
+        "body": [
+          "“하늘을 나는 고래 봤어? QR을 찍어봐.” 서울숲 산책길에 안내 기둥을 새로 세웠습니다. 고래 그림과 QR 코드를 담은 안내판 위에는 발밑을 가리키는 노란 화살표를 달았습니다. 고래를 보려고 멈춘 사람들이 풀 사이에 자라는 작은 꽃도 발견하고, 꽃을 밟지 않도록 걸음을 옮기길 바랐습니다."
+        ],
+        "renderer": "guidepost"
+      },
       "3": {
         "body": [
           "방문객이 카메라를 여는 포토존을 공원문화 메시지의 접점으로 삼았습니다. <strong>장소까지 찾아가는 정보는 웹 지도가, 도착해서 만나는 예절 문구는 AR 필터가 맡도록</strong> 연결했습니다. 사진을 찍는 경험 안에서 발밑의 꽃을 돌아보게 하려는 선택이었습니다.",
@@ -824,7 +985,36 @@ const projects = [
         ]
       }
     },
-    "decisions": []
+    "decisions": [],
+    "scan": {
+      "keywords": [
+        "공공 서비스 기획",
+        "사용자 조사",
+        "프로젝트 리딩"
+      ],
+      "value": "6억 5천만 원",
+      "label": "시민참여예산 반영",
+      "detail": "서울시 엠보팅 1위 · 서울특별시장상 창의상",
+      "support": [
+        [
+          "220명",
+          "팀의 방문객 인터뷰"
+        ]
+      ],
+      "cardEm": "6억 5천만 원"
+    },
+    "presentation": {
+      "name": "서울숲 길찾기",
+      "caption": "발밑의 꽃을 돌아보게 하고 싶어, <strong>고래를 따라 사진을 찍는 경험 안에 공원 예절</strong>을 담았습니다.",
+      "contribution": {
+        "role": "제안자 · 프로젝트 리더",
+        "result": "엠보팅 1위, 시민참여예산 6억 5천만 원 반영"
+      },
+      "tagline": "고래를 따라간 포토존에서, 발밑의 꽃을 돌아보게.",
+      "kind": "공공 서비스 디자인",
+      "outcome": "서울특별시장상 창의상",
+      "outcomeCaption": "서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영"
+    }
   },
   {
     "key": "press",
@@ -917,7 +1107,30 @@ const projects = [
         ]
       }
     },
-    "decisions": []
+    "decisions": [],
+    "scan": {
+      "keywords": [
+        "일정 조율",
+        "공동 취재",
+        "커뮤니케이션"
+      ],
+      "value": "23명",
+      "label": "기자단 일정 조율",
+      "detail": "공동 기사 마감 준수 · 2~3인 공동 취재 · 차기 기수 선발 면접관",
+      "cardEm": "23명"
+    },
+    "presentation": {
+      "name": "울림 17기",
+      "caption": "모두 같은 날 모이기 어려워, <strong>일정이 겹치는 2~3명이 함께 취재</strong>하고 공동 기사를 쓰도록 조정했습니다.",
+      "contribution": {
+        "role": "기자단 기장 · 공동 취재",
+        "result": "23명 일정 조율 · 차기 기수 선발 면접관"
+      },
+      "tagline": "모두 모이기 어려워, 같은 날 가능한 2~3명을 묶었습니다.",
+      "kind": "기자단 운영",
+      "outcome": "공동 기사 마감 준수",
+      "outcomeCaption": "2~3인 공동 취재 · 차기 기수 선발 면접관"
+    }
   },
   {
     "key": "ops",
@@ -1042,7 +1255,30 @@ const projects = [
         "context": "같은 장애가 이어질 때마다 웹훅을 보내면 새로운 장애인지 이미 확인한 장애인지 구분하기 어려워집니다.",
         "decision": "직전 상태와 현재 상태를 비교해 최초 장애와 복구 때 알리고, 동일 장애의 후속 점검은 기록만 남겼습니다. 점검 원본은 JSONL로 보존하고, 마지막 상태와 앞선 조치를 읽을 요약은 Markdown 리포트로 분리했습니다."
       }
-    ]
+    ],
+    "scan": {
+      "keywords": [
+        "운영 자동화",
+        "장애 대응",
+        "테스트 설계"
+      ],
+      "value": "48개",
+      "label": "테스트 함수 작성",
+      "detail": "장애 감지 · 복구 · 리포트 저장 등 검증 항목 작성",
+      "cardEm": "48개"
+    },
+    "presentation": {
+      "name": "Ops-Monitor",
+      "caption": "앱이 켜져 있어도 DB 연결이 끊기면 요청은 실패합니다. <strong>앱과 DB를 나눠 점검</strong>하고 같은 장애의 반복 알림을 줄였습니다.",
+      "contribution": {
+        "role": "개인 개발 · 운영 자동화",
+        "result": "테스트 함수 48개 · 자동 빌드 검증"
+      },
+      "tagline": "켜진 앱도 요청은 실패할 수 있어, 앱과 DB를 나눠 점검했습니다.",
+      "kind": "운영 자동화",
+      "outcome": "테스트 함수 48개",
+      "outcomeCaption": "장애 감지 · 복구 · 리포트 저장 등 검증 항목 작성"
+    }
   },
   {
     "key": "art",
@@ -1280,6 +1516,29 @@ const projects = [
       4
     ],
     "repository": "https://github.com/yooneverse/project-arnnect",
-    "decisions": []
+    "decisions": [],
+    "scan": {
+      "keywords": [
+        "작품 상세 API",
+        "상태별 UI",
+        "발표·미디어"
+      ],
+      "value": "작품 상세 API 연동",
+      "label": "관람에서 다음 행동까지",
+      "detail": "React 상태별 UI · 약관·지침 · 발표·미디어 제작",
+      "cardEm": "API"
+    },
+    "presentation": {
+      "name": "ARNNECT",
+      "caption": "관람객과 작가의 행동이 달라 <strong>작품 상세 API·상태 UI와 팬레터 진입을 구분</strong>했습니다.",
+      "contribution": {
+        "role": "작품 상세 개발 · 발표·미디어",
+        "result": "작품 상세 API와 상태별 UI 구현"
+      },
+      "tagline": "그림에서 취향을 찾고, 작가의 세계로 걸어 들어가도록.",
+      "kind": "프론트엔드 · 발표",
+      "outcome": "작가별 3D 미술관",
+      "outcomeCaption": "신진 예술인의 작품을 모은 포트폴리오"
+    }
   }
 ];

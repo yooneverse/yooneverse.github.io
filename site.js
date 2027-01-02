@@ -253,7 +253,7 @@ function toolPanel(p){
  return '<section tabindex="-1" class="choice-records" id="'+p.key+'-tools"><h4>선택에 영향을 준 조건</h4>'+p.decisions.map(d=>'<article><h5>'+d.title+'</h5><p>'+d.context+'</p><p>'+d.decision+'</p></article>').join('')+'</section>';
 }
 function guidepost(p){
- const [quote,description]=p.story[1][1].split('” ');
+ const [quote,description]=p.sections[2].body[0].split('” ');
  return '<section class="guidepost" aria-label="서울숲 현장 기록"><figure>'+previewButton(p,3,shot(p,3,p.photos[3]))+'<figcaption>'+p.photos[3]+'</figcaption></figure><div><blockquote>'+quote+'”</blockquote><p>'+description+'</p></div></section>';
 }
 function detailsList([title,...rows]){
@@ -330,18 +330,24 @@ function usageCost(){
  return '<figure class="usage-cost"><figcaption>사용시간을 비용 판단의 기준으로</figcaption><p><b>구독료</b><i>÷</i><b>사용시간</b><i>＝</i><b>시간당 비용</b></p><small>화면의 요금·사용량은 프로젝트 예시 데이터입니다.</small></figure>';
 }
 
+// Content stays in projects.js; presentation blocks are composed by capability.
+const caseVisuals={mapBuild:mapBuildRecord,mobilityRoutes:mobilityRouteRecord,evidenceLedger,errorQuestions,consentFlow,usageCost};
 function caseContent(p,j,id){
- if(id==='park-2')return guidepost(p);
- const item=p.sections[j];
- const evidencePhrases={map:['월평균 250건 이상','11가지','1주에서 3일'],press:['23명의 활동'],busan:['13일간','200회 이상'],park:['방문객 220명'],trip:['5개 캠퍼스'],sub:[],ops:[],art:[]};
- const emphasize=t=>evidencePhrases[p.key].reduce((html,term)=>html.replace(term,'<strong>'+term+'</strong>'),t);
- const body=item.body.map(t=>'<p>'+emphasize(t)+'</p>').join('');
+ if(p.sections[j].renderer==='guidepost')return guidepost(p);
+ const item=p.sections[j], [premise,...implementation]=item.body;
+ const opening='<p class="case-premise">'+premise+'</p>';
+ const body=implementation.map(t=>'<p>'+t+'</p>').join('');
+ const records=Object.entries(caseVisuals).filter(([key])=>item[key]).map(([,render])=>render()).join('');
+ const media=screenEvidence(item.evidence);
  const table=item.rows?detailsList(item.rows):item.channel?channelRecord(item.channel):'';
  const next=item.next?'<a class="related-record" href="#'+item.next[0]+'"><div><small>'+item.next[1]+'</small><b>'+item.next[2]+'</b></div>'+icon('arrow')+'</a>':'';
  const note=item.aside?'<aside class="takeaway"><b>'+item.aside[0]+'</b><p>'+item.aside[1]+'</p></aside>':'';
- const media=screenEvidence(item.evidence);
  const demo=id==='art-2'?'<details class="room-demo" id="art-explore"><summary>작품을 고르는 흐름 체험</summary>'+galleryRoom()+'</details>':'';
- return body+(item.mapBuild?mapBuildRecord():'')+(item.mobilityRoutes?mobilityRouteRecord():'')+(item.evidenceLedger?evidenceLedger():'')+(item.errorQuestions?errorQuestions():'')+(item.consentFlow?consentFlow():'')+(item.usageCost?usageCost():'')+contributionFocus(item.focus)+media+table+caseSteps(item.steps)+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+demo+next;
+ // One reason, then its screen/diagram. Technical detail follows the evidence.
+ const visual=item.steps||item.focus||id==='park-4'?'':diagram(id);
+ return opening+visual+contributionFocus(item.focus)+media+records+table+caseSteps(item.steps)+
+  (body?'<div class="case-implementation">'+body+'</div>':'')+
+  (item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+demo+next+(id==='park-4'?diagram(id):'');
 }
 function narrative(p){
  const order=p.order||p.story.map((_,n)=>n+1);
@@ -349,7 +355,7 @@ function narrative(p){
  const index='<aside class="story-nav"><h3>프로젝트 기록</h3>'+order.map((j,n)=>link(p.key+'-'+j,n+1,p.story[j-1][0])).join('')+(p.decisions?.length?link(p.key+'-tools',order.length+1,'선택과 근거'):'')+'</aside>';
  const rows=order.map((j,n)=>{
    const id=p.key+'-'+j;
-   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+(id==='park-4'?caseContent(p,j,id)+diagram(id):(p.sections[j]?.steps||p.sections[j]?.focus?'':diagram(id))+caseContent(p,j,id))+'</section>';
+   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+caseContent(p,j,id)+'</section>';
  }).join('');
  return {index,rows};
 }
@@ -368,28 +374,10 @@ function setCheck(i){
  document.querySelectorAll('.sim button').forEach((b,n)=>b.setAttribute('aria-pressed',i===n));
  $('.sim-live').innerHTML='<dl>'+[['앱','실행 중'],['DB',db],['요청 처리',ready],['알림',event]].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl><p>'+reason+'</p>';
 }
-const order=[0,1,5,3,2,4,6,7];
-const names=['SSAFY 필드트립','카카오 지도','부산이음길','애낌','서울숲 길찾기','울림 17기','Ops-Monitor','ARNNECT'];
-const captions=[
- "정산 자료를 다시 받기 어려워 <strong>안내를 출발 전으로</strong> 옮겼습니다. 캠퍼스별 일정을 모아 안내 시점을 맞췄습니다.",
- "빈 주소만으로 폐업과 이전을 구분할 수 없어, <strong>판단에 필요한 확인 순서</strong>를 가이드로 남겼습니다.",
- "<strong>POI부터 배리어프리 지도를 구축</strong>하고, 이동 유형과 손 사용 조건에 맞춰 경로·기능을 설계했습니다.",
- "요금 화면을 보고도 다시 검색하는 질문이 남아, <strong>비교한 자리에서 조건 확인과 신청까지</strong> 이어지게 했습니다.",
- "발밑의 꽃을 돌아보게 하고 싶어, <strong>고래를 따라 사진을 찍는 경험 안에 공원 예절</strong>을 담았습니다.",
- "모두 같은 날 모이기 어려워, <strong>일정이 겹치는 2~3명이 함께 취재</strong>하고 공동 기사를 쓰도록 조정했습니다.",
- "앱이 켜져 있어도 DB 연결이 끊기면 요청은 실패합니다. <strong>앱과 DB를 나눠 점검</strong>하고 같은 장애의 반복 알림을 줄였습니다.",
- "관람객과 작가의 행동이 달라 <strong>작품 상세 API·상태 UI와 팬레터 진입을 구분</strong>했습니다."
-];
-const contributions=[
- ['교육 운영 · 필드트립 주 담당자','5개 캠퍼스 공통 가이드 배포'],
- ['장소 데이터 운영 지원','신규 담당자 인수인계 1주 → 3일'],
- ['팀장 · PM · 안드로이드 개발','일정 내 완료 · 13일간 팀 테스트 200회 이상'],
- ['서비스 기획 · 프론트엔드 개발','SSAFY Best Member · 팀 우수상(캠퍼스 3위)'],
- ['제안자 · 프로젝트 리더','엠보팅 1위, 시민참여예산 6억 5천만 원 반영'],
- ['기자단 기장 · 공동 취재','23명 일정 조율 · 차기 기수 선발 면접관'],
- ['개인 개발 · 운영 자동화','테스트 함수 48개 · 자동 빌드 검증'],
- ['작품 상세 개발 · 발표·미디어','작품 상세 API와 상태별 UI 구현']
-];
+const order=portfolioIdentity.order.map(key=>projects.findIndex(p=>p.key===key));
+const names=projects.map(p=>p.presentation.name);
+const captions=projects.map(p=>p.presentation.caption);
+const contributions=projects.map(p=>[p.presentation.contribution.role,p.presentation.contribution.result]);
 const num=n=>String(n).padStart(2,'0');
 const filters=[...document.querySelectorAll('.filters button')];
 const main=$('#main'), reader=$('#reader'), tiles=$('#tiles');
@@ -439,16 +427,7 @@ function processLine(key){
  };
  return '<ol class="process-line">'+series[key].map(([pic,title,desc])=>'<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[pic]+'"/></svg><b>'+title+'</b><span>'+desc+'</span></li>').join('')+'</ol>';
 }// Project introductions, artwork and in-page navigation.
-const editions={
- trip:['SSAFY 필드트립','정산이 끝나려면, 안내는 출발 전에.','교육 운영','전국 5개 캠퍼스','공통 가이드 작성 · 현장 운영 · 정산 확인'],
- map:['카카오 지도','폐업과 이전을 가르는, 확인 순서를 남기다.','데이터 운영','1주 → 3일','신규 담당자 인수인계 기간 단축'],
- busan:['부산이음길','갈 수 있는 길을 위해, 지도부터 다시 만들었습니다.','자율 프로젝트','SSAFY Best Member','자율 프로젝트 개인 수상 · 역할 재조정 후 일정 내 완료'],
- sub:['애낌','쓴 시간과 새는 돈을 보고, 구독을 다시 판단하도록.','특화프로젝트','SSAFY Best Member','특화프로젝트 개인 수상 · 팀 우수상(캠퍼스 3위)'],
- park:['서울숲 길찾기','고래를 따라간 포토존에서, 발밑의 꽃을 돌아보게.','공공 서비스 디자인','서울특별시장상 창의상','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
- press:['울림 17기','모두 모이기 어려워, 같은 날 가능한 2~3명을 묶었습니다.','기자단 운영','공동 기사 마감 준수','2~3인 공동 취재 · 차기 기수 선발 면접관'],
- ops:['Ops-Monitor','켜진 앱도 요청은 실패할 수 있어, 앱과 DB를 나눠 점검했습니다.','운영 자동화','테스트 함수 48개','장애 감지 · 복구 · 리포트 저장 등 검증 항목 작성'],
- art:['ARNNECT','그림에서 취향을 찾고, 작가의 세계로 걸어 들어가도록.','프론트엔드 · 발표','작가별 3D 미술관','신진 예술인의 작품을 모은 포트폴리오']
-};
+
 function handset(p){
  return '<span class="shell" aria-hidden="true"><span class="glass">'+screenShot(p,0)+screenShot(p,1)+'</span></span>';
 }
@@ -474,16 +453,7 @@ function illustration(p){
  }
 }
 // Compact reading cues: use only results and evidence already documented in the cases.
-const scanHighlights={
- trip:{keywords:['운영 기준 표준화','일정 조율','정산 검증'],value:'5개 캠퍼스',label:'전국 공통 운영 가이드 배포',detail:'현장 운영 · 참여 확인 · 정산 검토',cardEm:'5개 캠퍼스'},
- map:{keywords:['데이터 검수','업무 표준화','온보딩 개선'],value:'1주 → 3일',label:'신규 담당자 인수인계 기간 단축',detail:'',support:[['250건+','월평균 장소 검수'],['11가지','반복 오류 유형']],cardEm:'1주 → 3일'},
- press:{keywords:['일정 조율','공동 취재','커뮤니케이션'],value:'23명',label:'기자단 일정 조율',detail:'공동 기사 마감 준수 · 2~3인 공동 취재 · 차기 기수 선발 면접관',cardEm:'23명'},
- sub:{keywords:['서비스 기획','프론트엔드','업무 자동화'],value:'캠퍼스 3위',label:'팀 우수상',detail:'SSAFY Best Member · 특화프로젝트 개인 수상',cardEm:'캠퍼스 3위'},
- busan:{keywords:['프로젝트 관리','접근성 설계','현장 검증'],value:'200회 이상',label:'13일간 팀 A/B·기능 테스트',detail:'SSAFY Best Member · 자율 프로젝트 개인 수상 · 역할 재조정 후 일정 내 완료',cardEm:'200회 이상'},
- park:{keywords:['공공 서비스 기획','사용자 조사','프로젝트 리딩'],value:'6억 5천만 원',label:'시민참여예산 반영',detail:'서울시 엠보팅 1위 · 서울특별시장상 창의상',support:[['220명','팀의 방문객 인터뷰']],cardEm:'6억 5천만 원'},
- ops:{keywords:['운영 자동화','장애 대응','테스트 설계'],value:'48개',label:'테스트 함수 작성',detail:'장애 감지 · 복구 · 리포트 저장 등 검증 항목 작성',cardEm:'48개'},
- art:{keywords:['작품 상세 API','상태별 UI','발표·미디어'],value:'작품 상세 API 연동',label:'관람에서 다음 행동까지',detail:'React 상태별 UI · 약관·지침 · 발표·미디어 제작',cardEm:'API'}
-};
+const scanHighlights=Object.fromEntries(projects.map(p=>[p.key,p.scan]));
 function skillCues(p){
  return '<ul class="case-keywords" aria-label="핵심 역량">'+scanHighlights[p.key].keywords.map(k=>'<li>'+k+'</li>').join('')+'</ul>';
 }
@@ -496,7 +466,7 @@ function tileResult(p,i){
  return text.replace(value,'<strong>'+value+'</strong>');
 }
 function detailView(p,i){
- const [name,tagline,kind,outcome,caption]=editions[p.key];
+ const {name,tagline,kind}=p.presentation;
  const lead=p.lead;
  const period=p.when.includes('프로젝트')?p.when:p.key==='trip'?'2026.09 – 재직 중':p.when;
  const poster='<div class="poster"><div class="wrap poster-inner"><div class="poster-text"><div class="pretitle">'+kind+'<i></i>'+p.name.split(' · ')[0]+'</div><h2 tabindex="-1">'+name+'</h2><h3>'+tagline+'</h3><p>'+lead+'</p></div>'+
@@ -577,7 +547,7 @@ function route(hash,restore){
    const a=$(step===1?'#nextCase':'#prevCase'),j=list[(n+step+list.length)%list.length];
    a.href='#'+projects[j].key;
    a.dataset.project=projects[j].key;
-   const title='<span><small>'+(step===1?'다음 프로젝트':'이전 프로젝트')+'</small>'+names[j]+'<em>'+editions[projects[j].key][1]+'</em></span>';
+   const title='<span><small>'+(step===1?'다음 프로젝트':'이전 프로젝트')+'</small>'+names[j]+'<em>'+projects[j].presentation.tagline+'</em></span>';
    a.innerHTML=step===1?title+icon('arrow'):icon('arrow','left')+title;
   }
   document.title=names[selected]+' — 김지윤';
@@ -654,13 +624,12 @@ zoom.onkeydown = e=>{
 
 
 const intro=$('#intro'),stage=$('.stage-art'),pitch=$('#pitch'),jump=$('#explore');
+const heroProjects=portfolioIdentity.featured.map(key=>projects.find(p=>p.key===key));
 const slides=[
- ['김지윤　/　운영 · 기획','<em>Flow</em><span>maker<i>.</i></span>','사람마다 다른 상황을 듣고,<br>함께 일할 수 있는 기준과 흐름을 만듭니다.','대표 프로젝트 보기','planning'],
- ['SSAFY 필드트립　/　교육 운영','다섯 곳의 일정,<br><em>하나의 기준.</em>','현장을 떠난 뒤 다시 모으기 어려운 자료.<br>필요한 증빙과 참여 기준을 출발 전에 안내했습니다.','필드트립 보기','trip'],
- ['부산이음길　/　지도 구축 · 기능 설계','갈 수 있는 길의 출발점,<br><em>지도부터 다시.</em>','POI·도로 폭·보도 위치를 정제하고,<br>이동 조건과 손 사용 상황에 맞춰 경로와 기능을 설계했습니다.','부산이음길 보기','busan'],
- ['애낌　/　기획 · 프론트엔드','구독료의 행방,<br><em>탐정과 함께 찾다.</em>','잊은 결제와 놓친 혜택을 사건과 단서로 풀어<br>발표의 탐정 사무소를 실제 앱의 애니메이션으로 이었습니다.','애낌 보기','sub']
+ [portfolioIdentity.tag,portfolioIdentity.title,portfolioIdentity.text,portfolioIdentity.cta,portfolioIdentity.target],
+ ...heroProjects.map(p=>[p.hero.tag,p.hero.title,p.hero.text,p.hero.cta,p.key])
 ];
-const heroFacts=[null,['5개 캠퍼스','공통 가이드 · 현장 확인 · 정산'],['13일 · 200회+','7인 팀 A/B·기능 테스트'],['캠퍼스 3위','특화프로젝트 팀 우수상']];
+const heroFacts=[null,...heroProjects.map(p=>p.hero.fact)];
 let scene=0,elapsed=0;
 const sceneButtons=[...document.querySelectorAll('.tracks-nav button')];
 const still=$('.still'), props=[...still.children];
@@ -800,6 +769,7 @@ function renderScroll(){
    if(currentNote===i)link.setAttribute('aria-current','location');
    else link.removeAttribute('aria-current');
   });
+  currentCase.querySelectorAll('.note').forEach(note=>note.classList.toggle('reading-focus',links[currentNote]?.hash==='#'+note.id));
   return;
  }
  lead.style.setProperty('--inked',ink.toFixed(3));
