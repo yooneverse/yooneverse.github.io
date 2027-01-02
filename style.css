@@ -2371,3 +2371,57 @@ body .device>img,#zoom .device>img,body .device.voice>img,#zoom .device.voice>im
 }
 
 @media screen{.pointed-note:before{display:none}@media(min-width:601px){.evidence-wide-pair .screen-shots{grid-template-columns:repeat(2,minmax(0,1fr))}}}
+
+@media screen{
+/* Keep the app context compact; captions name the exact interface decision. */
+.ui-pin,.decision-number{display:none!important}
+.mobile-studies{gap:38px}
+.mobile-study{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(210px,.8fr) minmax(0,1.2fr);gap:36px;align-items:center;min-width:0}
+.mobile-study .screen-context{position:relative;z-index:1;width:100%;max-width:255px;margin-inline:auto;align-self:center}
+.mobile-study .screen-insight{position:relative;z-index:1;display:block;align-self:start;min-width:0}
+.mobile-study .decision-note{position:absolute;left:0;right:0;padding:0;border:0;margin:0}
+#reader .mobile-study .decision-note>h6{font-size:16px;line-height:1.6;font-weight:650;margin:0 0 11px;color:var(--accent)}
+#reader .mobile-study .decision-note>p{font-size:14px;line-height:1.9;color:var(--dim);margin:0;text-wrap:pretty}
+.study-connectors{position:absolute;inset:0;z-index:0;width:100%;height:100%;pointer-events:none;overflow:visible;stroke:var(--case-line);stroke-width:1;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.study-connectors path{fill:none;vector-effect:non-scaling-stroke}
+#reader .screen-context figcaption{font-size:10px;line-height:1.7;margin-top:12px;text-wrap:pretty}
+.screen-evidence{margin-block:25px 29px}
+.screen-heading{margin-bottom:23px}
+.web-insights{gap:22px;margin-top:23px}
+#reader .web-insights .decision-note>h6{font-size:16px;line-height:1.6;margin-bottom:10px}
+#reader .web-insights .decision-note>p{font-size:14px;line-height:1.9}
+
+/* ARNNECT: surface the actual contribution before the supporting image. */
+#art :is(#art-5,#art-3,#art-4)>div:first-child h4{font-weight:700;color:#454765}
+.contribution-focus{padding:22px 0 0;margin:25px 0 29px;border-top:1px solid #b2accf70}
+#reader .contribution-focus>small{display:block;color:#66657b;font:600 11px/1.7 Noto,Arial;letter-spacing:.025em;margin-bottom:17px}
+.contribution-focus dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:20px 0 22px;margin:0;border-block:1px solid #cbc8da}
+.contribution-focus dl>div{display:block;padding-right:24px;min-width:0}
+.contribution-focus dl>div+div{padding:0 0 0 25px;border-left:1px solid #cbc8da}
+#reader .contribution-focus dt{font:500 12px/1.7 Noto,Arial;color:#77758b;margin:0 0 8px;letter-spacing:-.02em}
+#reader .contribution-focus dd{font:650 clamp(18px,1.65vw,25px)/1.5 Arial,Noto;color:#424360;margin:0;letter-spacing:-.05em;text-wrap:pretty}
+#reader .contribution-focus>p{font:400 13px/1.9 Arial,Noto;letter-spacing:-.025em;color:#69687b;margin:14px 0 0;text-wrap:pretty}
+#art .note>p strong{background:linear-gradient(transparent 80%,#d8d5e6 80%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#art .contribution-focus+.screen-evidence{margin-top:22px}
+@media(min-width:801px) and (max-width:1100px){
+ .mobile-study{grid-template-columns:minmax(185px,.85fr) minmax(0,1.15fr);gap:28px}.mobile-study .screen-context{max-width:230px}
+ #reader .mobile-study .decision-note>h6{font-size:15px}#reader .mobile-study .decision-note>p{font-size:13px}
+}
+@media(max-width:800px){.mobile-study{grid-template-columns:minmax(210px,.85fr) minmax(0,1.15fr);gap:30px}.mobile-study .screen-context{max-width:245px}}
+@media(max-width:600px){
+ .mobile-study{grid-template-columns:minmax(125px,1.05fr) minmax(0,.95fr);gap:20px;align-items:center}
+ .mobile-study .screen-context{width:100%;max-width:205px}
+ .mobile-studies{gap:30px}
+ #reader .mobile-study .decision-note>h6{font-size:14px;line-height:1.6;margin-bottom:9px}
+ #reader .mobile-study .decision-note>p{font-size:13px;line-height:1.85;letter-spacing:-.035em}
+ #reader .screen-context figcaption{font-size:9px;line-height:1.7;margin-top:9px}
+ .screen-heading{margin-bottom:20px}#reader .screen-heading h5{font-size:18px}
+ .contribution-focus{margin-block:22px 25px;padding-top:18px}
+ .contribution-focus dl{padding-block:17px 19px}
+ .contribution-focus dl>div{padding-right:15px}.contribution-focus dl>div+div{padding-left:16px}
+ #reader .contribution-focus dd{font-size:18px;line-height:1.55}
+ #reader .contribution-focus dt{font-size:11px}
+ #reader .contribution-focus>p{font-size:12px;line-height:1.85}
+ #art .note>p{font-size:15px;line-height:1.9}
+}
+}

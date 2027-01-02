@@ -282,22 +282,27 @@ function mobileView(file,width,height,alt='',loading='lazy',marks=[]){
  const crop=file==='sub2.webp'?[22,76,392,769]:file==='sub5.webp'?[16,26,316,671]:[0,0,width,height];
  const [x,y,w,h]=crop;
  let view=clipView(file,width,height,crop,'phone-display',alt,loading);
- const boxes=marks.flatMap(f=>f.rects.slice(0,1)).slice(0,1).map(r=>'<i class="ui-pin" style="top:'+((r[1]+r[3]/2-y)/h*100)+'%" aria-hidden="true">01</i>').join('');
- view=view.replace('</span>',boxes+'</span>');
+
  return '<span class="phone-unit">'+view+'<i class="phone-camera" aria-hidden="true"></i></span>';
 }
 function screenEvidence(e){
  if(!e)return '';
  const mobile=e.layout==='phones'||e.layout==='single-phone';
- const preview=(s,i)=>'<figure class="screen-context"><button type="button" class="screen-preview '+(mobile?'mobile-preview':'')+'" data-file="'+s.file+'" data-alt="'+s.alt+'" data-width="'+s.width+'" data-height="'+s.height+'" data-mobile="'+mobile+'" aria-label="'+s.alt+'">'+(mobile?mobileView(s.file,s.width,s.height,s.alt,'lazy',(s.focus||[]).slice(0,1)):'<img src="assets/'+s.file+'" width="'+s.width+'" height="'+s.height+'" alt="'+s.alt+'" loading="lazy" decoding="async">')+'</button><figcaption>'+s.label+'</figcaption></figure>';
- const note=(n,marked)=>'<section class="decision-note '+(marked?'pointed-note':'')+'"><h6>'+(marked?'<b class="decision-number">01</b>':'')+n[0]+'</h6><p>'+n[1]+'</p></section>';
+ const preview=s=>'<figure class="screen-context"><button type="button" class="screen-preview '+(mobile?'mobile-preview':'')+'" data-file="'+s.file+'" data-alt="'+s.alt+'" data-width="'+s.width+'" data-height="'+s.height+'" data-mobile="'+mobile+'" aria-label="'+s.alt+'">'+(mobile?mobileView(s.file,s.width,s.height,s.alt):'<img src="assets/'+s.file+'" width="'+s.width+'" height="'+s.height+'" alt="'+s.alt+'" loading="lazy" decoding="async">')+'</button><figcaption>'+s.label+'</figcaption></figure>';
+ const note=(n,anchor)=>'<section class="decision-note"'+(anchor==null?'':' data-anchor="'+anchor+'"')+'><h6>'+n[0]+'</h6><p>'+n[1]+'</p></section>';
  let content;
  if(mobile){content='<div class="mobile-studies">'+e.shots.map((s,i)=>{
- const notes=e.shots.length===1?e.notes:[e.notes[i]].filter(Boolean),first=s.focus?.[0]?.note;
- return '<div class="mobile-study">'+preview(s,i)+'<div class="screen-insight">'+notes.map((n,j)=>note(n,first===(e.shots.length===1?j:i))).join('')+'</div></div>';
+  const indices=e.shots.length===1?e.notes.map((_,n)=>n):[i];
+  const crop=s.file==='sub2.webp'?[22,76,392,769]:[0,0,s.width,s.height];
+  const points=indices.map(n=>{const r=s.focus?.find(f=>f.note===n)?.rects[0];return {n,anchor:r?Math.max(.04,Math.min(.96,(r[1]+r[3]/2-crop[1])/crop[3])):.5}}).sort((a,b)=>a.anchor-b.anchor);
+  return '<div class="mobile-study">'+preview(s)+'<div class="screen-insight">'+points.map(({n,anchor})=>note(e.notes[n],anchor)).join('')+'</div><svg class="study-connectors" aria-hidden="true"></svg></div>';
  }).join('')+'</div>';
- }else content='<div class="screen-shots">'+e.shots.map(preview).join('')+'</div><div class="web-insights">'+e.notes.map(n=>note(n,false)).join('')+'</div>';
+ }else content='<div class="screen-shots">'+e.shots.map(preview).join('')+'</div>'+(e.notes.length?'<div class="web-insights">'+e.notes.map(n=>note(n,null)).join('')+'</div>':'');
  return '<section class="screen-evidence evidence-'+e.layout+'" aria-label="실제 화면과 설계 판단"><div class="screen-heading"><h5>'+e.title+'</h5></div>'+content+'</section>';
+}
+function contributionFocus(focus){
+ if(!focus)return '';
+ return '<aside class="contribution-focus" aria-label="직접 맡은 기여"><small>'+focus.eyebrow+'</small><dl>'+focus.items.map(([label,text])=>'<div><dt>'+label+'</dt><dd>'+text+'</dd></div>').join('')+'</dl><p>'+focus.foot+'</p></aside>';
 }
 
 function caseContent(p,j,id){
@@ -311,7 +316,7 @@ function caseContent(p,j,id){
  const note=item.aside?'<aside class="takeaway"><b>'+item.aside[0]+'</b><p>'+item.aside[1]+'</p></aside>':'';
  const media=screenEvidence(item.evidence);
  const demo=id==='art-2'?'<details class="room-demo" id="art-explore"><summary>작품을 고르는 흐름 체험</summary>'+galleryRoom()+'</details>':'';
- return body+media+table+caseSteps(item.steps)+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+demo+next;
+ return body+contributionFocus(item.focus)+media+table+caseSteps(item.steps)+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+demo+next;
 }
 function narrative(p){
  const order=p.order||p.story.map((_,n)=>n+1);
@@ -319,7 +324,7 @@ function narrative(p){
  const index='<aside class="story-nav"><h3>프로젝트 기록</h3>'+order.map((j,n)=>link(p.key+'-'+j,n+1,p.story[j-1][0])).join('')+(p.decisions?.length?link(p.key+'-tools',order.length+1,'선택과 근거'):'')+'</aside>';
  const rows=order.map((j,n)=>{
    const id=p.key+'-'+j;
-   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+(id==='park-4'?caseContent(p,j,id)+diagram(id):(p.sections[j]?.steps?'':diagram(id))+caseContent(p,j,id))+'</section>';
+   return '<section tabindex="-1" class="note" id="'+id+'"><div><span>'+num(n+1)+'</span><h4>'+p.headings[j-1]+'</h4></div>'+(id==='park-4'?caseContent(p,j,id)+diagram(id):(p.sections[j]?.steps||p.sections[j]?.focus?'':diagram(id))+caseContent(p,j,id))+'</section>';
  }).join('');
  return {index,rows};
 }
@@ -901,3 +906,33 @@ reduced.addEventListener('change',()=>updatePlayback(reduced.matches));
 chooseScreen(0);
 updatePlayback(previewPaused);
 size();run();
+
+// Connect source-screen coordinates to the actual caption headings after layout.
+(()=>{
+ let pending=false;
+ const fit=(n,a,b)=>Math.min(Math.max(n,a),Math.max(a,b));
+ function draw(){
+  pending=false;
+  document.querySelectorAll('.mobile-study').forEach(row=>{
+   const screen=row.querySelector('.phone-display'),aside=row.querySelector('.screen-insight'),notes=[...aside.children],svg=row.querySelector('.study-connectors');
+   let r=row.getBoundingClientRect();if(!r.width||!screen)return;
+   let sr=screen.getBoundingClientRect(),frame=row.querySelector('.phone-unit').getBoundingClientRect();const heights=notes.map(n=>n.getBoundingClientRect().height);
+   const gap=20,h=Math.ceil(Math.max(row.querySelector('.screen-context').getBoundingClientRect().height,heights.reduce((a,b)=>a+b,0)+gap*Math.max(0,notes.length-1)));
+   if(aside.style.height!==h+'px')aside.style.height=h+'px';
+   r=row.getBoundingClientRect();sr=screen.getBoundingClientRect();frame=row.querySelector('.phone-unit').getBoundingClientRect();
+   const desired=notes.map((n,i)=>fit(sr.top-r.top+Number(n.dataset.anchor)*sr.height-12,0,h-heights[i]));
+   for(let i=1;i<desired.length;i++)desired[i]=Math.max(desired[i],desired[i-1]+heights[i-1]+gap);
+   for(let i=desired.length-1;i>=0;i--){desired[i]=Math.min(desired[i],h-heights[i]);if(i<desired.length-1)desired[i]=Math.min(desired[i],desired[i+1]-heights[i]-gap);desired[i]=Math.max(0,desired[i]);}
+   notes.forEach((n,i)=>{const top=Math.round(desired[i]);if(n.style.top!==top+'px')n.style.top=top+'px'});
+   const ar=aside.getBoundingClientRect(),rowHeight=Math.max(h,row.getBoundingClientRect().height);
+   svg.setAttribute('viewBox','0 0 '+r.width+' '+rowHeight);
+   svg.innerHTML=notes.map(n=>{
+    const head=n.querySelector('h6').getBoundingClientRect(),x0=frame.right-r.left+3,x1=ar.left-r.left-7,y0=sr.top-r.top+Number(n.dataset.anchor)*sr.height,y1=head.top-r.top+head.height/2,mid=(x0+x1)/2;
+    return '<path d="M'+x0+' '+(y0-5)+'v10m0-5H'+(x0+5)+'C'+mid+' '+y0+' '+mid+' '+y1+' '+x1+' '+y1+'"/>';
+   }).join('');
+  });
+ }
+ const schedule=()=>{if(!pending){pending=true;requestAnimationFrame(draw)}};
+ const observer=new ResizeObserver(schedule);document.querySelectorAll('.mobile-study .screen-context,.mobile-study .decision-note').forEach(n=>observer.observe(n));
+ window.addEventListener('resize',schedule);window.addEventListener('portfolio:navigate',schedule);document.fonts.ready.then(schedule);schedule();
+})();
