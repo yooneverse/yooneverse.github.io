@@ -16,7 +16,6 @@ document.addEventListener('keydown', e => {
     menu.focus();
   }
 });
-$('#save').onclick = () => window.print();
 const cards=$('#cards'), zoom=$('#zoom');
 let active,photoIndex,activeScreens=null;
 const files={sub:['sub2.webp','sub5.webp','detective.png'],art:['art1.png'],park:['park1.png','park2.png','park3.png','park4.png'],busan:['ieumgil-type.webp','ieumgil-voice.webp']};
@@ -287,11 +286,12 @@ function mobileView(file,width,height,alt='',loading='lazy',marks=[]){
 }
 function screenEvidence(e){
  if(!e)return '';
- const mobile=e.layout==='phones'||e.layout==='single-phone';
+ const mobile=['phones','single-phone','paired-phones'].includes(e.layout);
  const preview=s=>'<figure class="screen-context"><button type="button" class="screen-preview '+(mobile?'mobile-preview':'')+'" data-file="'+s.file+'" data-alt="'+s.alt+'" data-width="'+s.width+'" data-height="'+s.height+'" data-mobile="'+mobile+'" aria-label="'+s.alt+'">'+(mobile?mobileView(s.file,s.width,s.height,s.alt):'<img src="assets/'+s.file+'" width="'+s.width+'" height="'+s.height+'" alt="'+s.alt+'" loading="lazy" decoding="async">')+'</button><figcaption>'+s.label+'</figcaption></figure>';
  const note=(n,anchor)=>'<section class="decision-note"'+(anchor==null?'':' data-anchor="'+anchor+'"')+'><h6>'+n[0]+'</h6><p>'+n[1]+'</p></section>';
  let content;
- if(mobile){content='<div class="mobile-studies">'+e.shots.map((s,i)=>{
+ if(e.layout==='paired-phones')content='<div class="paired-studies">'+e.shots.map((s,i)=>'<div class="paired-study">'+preview(s)+note(e.notes[i],null)+'</div>').join('')+'</div>';
+ else if(mobile){content='<div class="mobile-studies">'+e.shots.map((s,i)=>{
   const indices=e.shots.length===1?e.notes.map((_,n)=>n):[i];
   const crop=s.file==='sub2.webp'?[22,76,392,769]:[0,0,s.width,s.height];
   const points=indices.map(n=>{const r=s.focus?.find(f=>f.note===n)?.rects[0];return {n,anchor:r?Math.max(.04,Math.min(.96,(r[1]+r[3]/2-crop[1])/crop[3])):.5}}).sort((a,b)=>a.anchor-b.anchor);
@@ -317,6 +317,18 @@ function mapBuildRecord(){
 function mobilityRouteRecord(){
  return '<figure class="mobility-route-record"><figcaption>이용 유형을 경로의 조건으로</figcaption><div class="mobility-layout"><div class="mobility-source">'+mobileView('ieumgil-type.webp',720,1560,'저시력자와 보행약자로 구분하는 실제 이용 유형 선택 화면')+'</div><div class="mobility-branches"><p>휠체어도 하나로 묶지 않고</p><ul><li>전동휠체어</li><li>수동휠체어</li><li>일반 보행약자</li></ul><p>정제한 지도 정보와 각 이동 조건을<br>경로 설계에 반영</p></div></div></figure>';
 }
+function evidenceLedger(){
+ return '<figure class="evidence-ledger"><figcaption>참여와 지출, 확인할 근거를 따로</figcaption><dl><div><dt>'+pict('camera')+'현장 참여</dt><dd><b>포토스탬프</b><p>실제로 활동에 참여했는지 확인</p></dd></div><div><dt>'+pict('budget')+'지출 내역</dt><dd><b>영수증 ↔ 결과보고서</b><p>활동 내용과 지출 항목을 대조</p></dd></div></dl></figure>';
+}
+function errorQuestions(){
+ return '<figure class="error-questions"><figcaption>11가지 오류 중, 확인 기준을 나눈 예시</figcaption><dl><div><dt>중복 등록</dt><dd>두 정보가 같은 장소를 가리키는가?</dd></div><div><dt>카테고리 오분류</dt><dd>등록한 분류가 실제 업종과 맞는가?</dd></div><div><dt>매칭 오류</dt><dd>연결한 정보가 해당 장소의 정보인가?</dd></div></dl></figure>';
+}
+function consentFlow(){
+ return '<figure class="consent-flow"><figcaption>약관·초기 분석으로 보내는 조건</figcaption><div class="consent-question"><span>서버의 신규 가입 여부</span><b>＋</b><span>기기의 필수 동의 이력</span></div><dl><div><dt>신규 가입 · 동의 이력 없음</dt><dd>약관 → 초기 분석</dd></div><div><dt>기존 회원 또는 동의 완료</dt><dd>대시보드로</dd></div></dl></figure>';
+}
+function usageCost(){
+ return '<figure class="usage-cost"><figcaption>사용시간을 비용 판단의 기준으로</figcaption><p><b>구독료</b><i>÷</i><b>사용시간</b><i>＝</i><b>시간당 비용</b></p><small>화면의 요금·사용량은 프로젝트 예시 데이터입니다.</small></figure>';
+}
 
 function caseContent(p,j,id){
  if(id==='park-2')return guidepost(p);
@@ -329,7 +341,7 @@ function caseContent(p,j,id){
  const note=item.aside?'<aside class="takeaway"><b>'+item.aside[0]+'</b><p>'+item.aside[1]+'</p></aside>':'';
  const media=screenEvidence(item.evidence);
  const demo=id==='art-2'?'<details class="room-demo" id="art-explore"><summary>작품을 고르는 흐름 체험</summary>'+galleryRoom()+'</details>':'';
- return body+(item.mapBuild?mapBuildRecord():'')+(item.mobilityRoutes?mobilityRouteRecord():'')+contributionFocus(item.focus)+media+table+caseSteps(item.steps)+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+demo+next;
+ return body+(item.mapBuild?mapBuildRecord():'')+(item.mobilityRoutes?mobilityRouteRecord():'')+(item.evidenceLedger?evidenceLedger():'')+(item.errorQuestions?errorQuestions():'')+(item.consentFlow?consentFlow():'')+(item.usageCost?usageCost():'')+contributionFocus(item.focus)+media+table+caseSteps(item.steps)+(item.after?'<p>'+item.after+'</p>':'')+(item.measure?timedComparison():'')+note+example(p,j-1)+demo+next;
 }
 function narrative(p){
  const order=p.order||p.story.map((_,n)=>n+1);
@@ -366,7 +378,7 @@ const captions=[
  "발밑의 꽃을 돌아보게 하고 싶어, <strong>고래를 따라 사진을 찍는 경험 안에 공원 예절</strong>을 담았습니다.",
  "모두 같은 날 모이기 어려워, <strong>일정이 겹치는 2~3명이 함께 취재</strong>하고 공동 기사를 쓰도록 조정했습니다.",
  "앱이 켜져 있어도 DB 연결이 끊기면 요청은 실패합니다. <strong>앱과 DB를 나눠 점검</strong>하고 같은 장애의 반복 알림을 줄였습니다.",
- "이름보다 그림에 먼저 끌리도록. <strong>고른 한 점에서 작가의 3D 미술관으로</strong> 이어지게 했습니다."
+ "관람객과 작가의 행동이 달라 <strong>작품 상세 API·상태 UI와 팬레터 진입을 구분</strong>했습니다."
 ];
 const contributions=[
  ['교육 운영 · 필드트립 주 담당자','5개 캠퍼스 공통 가이드 배포'],
@@ -431,7 +443,7 @@ const editions={
  trip:['SSAFY 필드트립','정산이 끝나려면, 안내는 출발 전에.','교육 운영','전국 5개 캠퍼스','공통 가이드 작성 · 현장 운영 · 정산 확인'],
  map:['카카오 지도','폐업과 이전을 가르는, 확인 순서를 남기다.','데이터 운영','1주 → 3일','신규 담당자 인수인계 기간 단축'],
  busan:['부산이음길','갈 수 있는 길을 위해, 지도부터 다시 만들었습니다.','자율 프로젝트','SSAFY Best Member','자율 프로젝트 개인 수상 · 역할 재조정 후 일정 내 완료'],
- sub:['애낌','다시 검색하지 않도록, 요금 비교부터 신청까지 한곳에.','특화프로젝트','SSAFY Best Member','특화프로젝트 개인 수상 · 팀 우수상(캠퍼스 3위)'],
+ sub:['애낌','쓴 시간과 새는 돈을 보고, 구독을 다시 판단하도록.','특화프로젝트','SSAFY Best Member','특화프로젝트 개인 수상 · 팀 우수상(캠퍼스 3위)'],
  park:['서울숲 길찾기','고래를 따라간 포토존에서, 발밑의 꽃을 돌아보게.','공공 서비스 디자인','서울특별시장상 창의상','서울시 엠보팅 1위 · 시민참여예산 6억 5천만 원 반영'],
  press:['울림 17기','모두 모이기 어려워, 같은 날 가능한 2~3명을 묶었습니다.','기자단 운영','공동 기사 마감 준수','2~3인 공동 취재 · 차기 기수 선발 면접관'],
  ops:['Ops-Monitor','켜진 앱도 요청은 실패할 수 있어, 앱과 DB를 나눠 점검했습니다.','운영 자동화','테스트 함수 48개','장애 감지 · 복구 · 리포트 저장 등 검증 항목 작성'],
